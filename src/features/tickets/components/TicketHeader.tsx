@@ -227,7 +227,7 @@ export function TicketHeaderView({
           {/* Metadata Row: High Contrast Readable Ticket Badge, Channel, Creator, Formatted Date */}
           <div className="flex flex-wrap items-center gap-2 text-xs">
             {/* Highly Readable High-Contrast Ticket Number Badge */}
-            <span className="rounded-lg bg-amber-500/20 text-amber-950 dark:text-amber-200 border border-amber-500/50 px-2.5 py-1 font-mono text-xs font-extrabold shadow-2xs shrink-0">
+            <span className="rounded-lg bg-slate-900 text-amber-400 dark:bg-slate-950 dark:text-amber-300 border border-slate-800 px-2.5 py-1 font-mono text-xs font-bold shadow-xs shrink-0">
               #{ticket.ticketNumber}
             </span>
 

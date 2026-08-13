@@ -214,7 +214,7 @@ export function TicketListPanel({
                 <div className="flex items-center justify-between gap-2">
                   <div className="flex items-center gap-1.5 min-w-0">
                     <span className={cn("h-2 w-2 rounded-full shrink-0", priorityIndicator(ticket.priority))} />
-                    <span className="font-mono text-xs font-bold text-amber-700 dark:text-amber-400">
+                    <span className="font-mono text-xs font-extrabold text-amber-900 dark:text-amber-300 bg-amber-500/15 border border-amber-500/30 px-1.5 py-0.5 rounded">
                       #{ticket.ticketNumber}
                     </span>
                     <span className="flex items-center gap-1 text-[10px] font-semibold uppercase text-muted-foreground">
