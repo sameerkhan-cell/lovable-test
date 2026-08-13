@@ -1,12 +1,10 @@
 import { useCustomer360 } from '@/features/customers/hooks';
 import { useTicket } from '@/features/tickets/hooks';
 import { Badge } from '@/components/ui/badge';
-import { ScrollArea, Separator } from '@/components/ui/scroll-area';
+import { ScrollArea } from '@/components/ui/scroll-area';
 import { Avatar } from '@/components/ui/avatar';
 import { EmptyState, ErrorState, PanelLoading } from '@/components/feedback/states';
-import { formatRelativeTime } from '@/lib/utils/cn';
-import { attachmentIcon, channelLabel } from '@/lib/utils/format';
-import { User, PanelRightClose } from 'lucide-react';
+import { User, PanelRightClose, Phone, Mail, Building, Ticket as TicketIcon } from 'lucide-react';
 import { getFriendlyApiError } from '@/lib/api/errors';
 import { useLayoutPreferences } from '@/lib/layout/LayoutPreferencesProvider';
 import { Button } from '@/components/ui/button';
@@ -26,11 +24,11 @@ export function CustomerPanel({ ticketId }: { ticketId: string | null }) {
 
   if (!ticketId) {
     return (
-      <div className="flex h-full w-80 shrink-0 items-center justify-center border-l border-border bg-card p-4">
+      <div className="flex h-full w-80 shrink-0 items-center justify-center border-l border-border bg-card/80 backdrop-blur-md p-4">
         <EmptyState
           icon={User}
-          title="Customer context"
-          description="Select a ticket to view customer profile, history, and activity."
+          title="Customer 360"
+          description="Select a ticket to view customer profile and activity."
         />
       </div>
     );
@@ -38,7 +36,7 @@ export function CustomerPanel({ ticketId }: { ticketId: string | null }) {
 
   if (isLoading) {
     return (
-      <div className="w-80 shrink-0 border-l border-border bg-card">
+      <div className="w-80 shrink-0 border-l border-border bg-card/80 backdrop-blur-md">
         <PanelLoading label="Loading customer..." />
       </div>
     );
@@ -47,7 +45,7 @@ export function CustomerPanel({ ticketId }: { ticketId: string | null }) {
   if (isError || !customer360) {
     const friendly = getFriendlyApiError(error);
     return (
-      <div className="w-80 shrink-0 border-l border-border bg-card p-4">
+      <div className="w-80 shrink-0 border-l border-border bg-card/80 backdrop-blur-md p-4">
         <ErrorState
           title={friendly.title}
           description={friendly.description}
@@ -57,152 +55,104 @@ export function CustomerPanel({ ticketId }: { ticketId: string | null }) {
     );
   }
 
-  const { profile, stats, tickets, conversations, activity, assets, notes } = customer360;
+  const { profile, tickets } = customer360;
   const openTickets = tickets.filter((t) => OPEN.includes(t.status));
-  const previousTickets = tickets.filter((t) => !OPEN.includes(t.status));
+  const resolvedTickets = tickets.filter((t) => !OPEN.includes(t.status));
 
   return (
-    <aside className="flex h-full w-80 shrink-0 flex-col border-l border-border bg-card">
-      <div className="flex items-center justify-between border-b border-border px-3 py-2">
-        <span className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Client info</span>
-        <Button variant="ghost" size="icon" onClick={toggleCustomerPanel} title="Hide panel">
-          <PanelRightClose className="h-4 w-4" />
+    <aside className="flex h-full w-80 shrink-0 flex-col border-l border-border bg-card/80 backdrop-blur-md">
+      {/* Panel Header */}
+      <div className="flex items-center justify-between border-b border-border px-4 py-3">
+        <div className="flex items-center gap-2">
+          <User className="h-4 w-4 text-primary" />
+          <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Client 360</span>
+        </div>
+        <Button variant="ghost" size="icon" className="h-8 w-8" onClick={toggleCustomerPanel} title="Hide panel">
+          <PanelRightClose className="h-4 w-4 text-muted-foreground" />
         </Button>
       </div>
-      <div className="border-b border-border p-4">
-        <div className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-          Customer
-        </div>
-        <div className="mt-2 flex items-center gap-3">
-          <Avatar name={profile.displayName} />
-          <div>
-            <div className="font-semibold">{profile.displayName}</div>
-            <div className="text-xs text-muted-foreground">{profile.phone ?? 'No phone'}</div>
-            <div className="text-xs text-muted-foreground">{profile.email ?? 'No email'}</div>
+
+      {/* Profile Card */}
+      <div className="border-b border-border p-4 bg-muted/30">
+        <div className="flex items-center gap-3">
+          <div className="relative">
+            <Avatar name={profile.displayName} className="h-11 w-11 border-2 border-primary/30 shadow-sm" />
+            <span className="absolute bottom-0 right-0 h-3 w-3 rounded-full bg-emerald-500 ring-2 ring-card" />
+          </div>
+          <div className="min-w-0 flex-1">
+            <h3 className="truncate font-bold text-sm text-foreground">{profile.displayName}</h3>
+            {profile.company && (
+              <div className="flex items-center gap-1 text-xs text-muted-foreground">
+                <Building className="h-3 w-3 text-primary" />
+                <span className="truncate">{profile.company}</span>
+              </div>
+            )}
           </div>
         </div>
-        <div className="mt-3 flex flex-wrap gap-1">
-          {profile.tags.map((tag) => (
-            <Badge key={tag} variant="secondary">
-              {tag}
-            </Badge>
-          ))}
+
+        {/* Contact Info */}
+        <div className="mt-3.5 space-y-1.5 text-xs text-muted-foreground">
+          {profile.email && (
+            <div className="flex items-center gap-2 truncate">
+              <Mail className="h-3.5 w-3.5 text-muted-foreground shrink-0" />
+              <span className="truncate">{profile.email}</span>
+            </div>
+          )}
+          {profile.phone && (
+            <div className="flex items-center gap-2">
+              <Phone className="h-3.5 w-3.5 text-muted-foreground shrink-0" />
+              <span>{profile.phone}</span>
+            </div>
+          )}
+        </div>
+
+        {/* Tags */}
+        {profile.tags.length > 0 && (
+          <div className="mt-3 flex flex-wrap gap-1">
+            {profile.tags.map((tag) => (
+              <Badge key={tag} variant="secondary" className="text-[10px] bg-primary/10 text-primary border-primary/20">
+                {tag}
+              </Badge>
+            ))}
+          </div>
+        )}
+      </div>
+
+      {/* Quick Metrics Bar */}
+      <div className="grid grid-cols-2 gap-2 border-b border-border p-3 text-center bg-card">
+        <div className="rounded-lg border border-border/60 p-2">
+          <div className="text-lg font-bold text-primary">{openTickets.length}</div>
+          <div className="text-[10px] uppercase font-semibold text-muted-foreground">Open Tickets</div>
+        </div>
+        <div className="rounded-lg border border-border/60 p-2">
+          <div className="text-lg font-bold text-emerald-500">{resolvedTickets.length}</div>
+          <div className="text-[10px] uppercase font-semibold text-muted-foreground">Resolved</div>
         </div>
       </div>
 
-      <ScrollArea className="flex-1 p-4">
+      {/* Tickets & History List */}
+      <ScrollArea className="flex-1 p-4 space-y-4">
         <section>
-          <h3 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-            Open tickets ({openTickets.length})
-          </h3>
+          <h4 className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-muted-foreground mb-2">
+            <TicketIcon className="h-3.5 w-3.5 text-primary" />
+            Open Tickets ({openTickets.length})
+          </h4>
           {openTickets.length === 0 ? (
-            <p className="mt-2 text-sm text-muted-foreground">No open tickets</p>
+            <p className="text-xs text-muted-foreground italic">No active tickets for this client.</p>
           ) : (
-            openTickets.slice(0, 5).map((t) => (
-              <div key={t.id} className="mt-2 rounded-lg border border-border p-2 text-sm">
-                <div className="font-medium">#{t.ticketNumber}</div>
-                <div className="truncate text-muted-foreground">{t.title}</div>
-                <Badge variant="warning" className="mt-1">
-                  {t.status}
-                </Badge>
-              </div>
-            ))
-          )}
-        </section>
-
-        <Separator className="my-4" />
-
-        <section>
-          <h3 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-            Previous tickets ({previousTickets.length})
-          </h3>
-          {previousTickets.length === 0 ? (
-            <p className="mt-2 text-sm text-muted-foreground">No previous tickets</p>
-          ) : (
-            previousTickets.slice(0, 5).map((t) => (
-              <div key={t.id} className="mt-2 rounded-lg border border-border p-2 text-sm">
-                <div className="font-medium">#{t.ticketNumber}</div>
-                <div className="truncate text-muted-foreground">{t.title}</div>
-              </div>
-            ))
-          )}
-        </section>
-
-        <Separator className="my-4" />
-
-        <section>
-          <h3 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-            Conversations ({stats.conversationCount})
-          </h3>
-          {conversations.length === 0 ? (
-            <p className="mt-2 text-sm text-muted-foreground">No conversations yet</p>
-          ) : (
-            conversations.slice(0, 5).map((c) => (
-              <div key={c.id} className="mt-2 rounded-lg border border-border p-2 text-sm">
-                <div className="font-medium">{channelLabel(c.channel)}</div>
-                <div className="text-xs text-muted-foreground">#{c.ticketNumber}</div>
-                {c.lastMessage && (
-                  <div className="mt-1 truncate text-muted-foreground">{c.lastMessage.content}</div>
-                )}
-              </div>
-            ))
-          )}
-        </section>
-
-        <Separator className="my-4" />
-
-        <section>
-          <h3 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-            Activity
-          </h3>
-          {activity.length === 0 ? (
-            <p className="mt-2 text-sm text-muted-foreground">No activity yet</p>
-          ) : (
-            activity.slice(0, 8).map((item) => (
-              <div key={item.id} className="mt-2 text-sm">
-                <div className="font-medium">{item.title}</div>
-                {item.description && (
-                  <div className="truncate text-muted-foreground">{item.description}</div>
-                )}
-                <div className="text-[10px] text-muted-foreground">
-                  {formatRelativeTime(item.occurredAt)}
+            <div className="space-y-1.5">
+              {openTickets.map((t) => (
+                <div key={t.id} className="rounded-lg border border-border/60 bg-background/50 p-2.5 text-xs hover:border-primary/40 transition-colors">
+                  <div className="font-semibold text-foreground truncate">{t.title}</div>
+                  <div className="mt-1 flex items-center justify-between text-[10px] text-muted-foreground">
+                    <span className="font-mono text-primary">#{t.ticketNumber}</span>
+                    <Badge variant="secondary" className="text-[9px] px-1.5 py-0">
+                      {t.status}
+                    </Badge>
+                  </div>
                 </div>
-              </div>
-            ))
-          )}
-        </section>
-
-        <Separator className="my-4" />
-
-        <section>
-          <h3 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-            Attachments ({assets.length})
-          </h3>
-          {assets.length === 0 ? (
-            <p className="mt-2 text-sm text-muted-foreground">No attachments</p>
-          ) : (
-            assets.slice(0, 5).map((a) => (
-              <div key={a.id} className="mt-2 text-sm">
-                {attachmentIcon(a.mimeType)} {a.fileName}
-              </div>
-            ))
-          )}
-        </section>
-
-        <Separator className="my-4" />
-
-        <section>
-          <h3 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-            Notes ({notes.length})
-          </h3>
-          {notes.length === 0 ? (
-            <p className="mt-2 text-sm text-muted-foreground">No notes yet</p>
-          ) : (
-            notes.slice(0, 3).map((note) => (
-              <div key={note.id} className="mt-2 rounded-lg bg-amber-50 p-2 text-sm text-amber-950">
-                {note.content}
-              </div>
-            ))
+              ))}
+            </div>
           )}
         </section>
       </ScrollArea>
