@@ -17,10 +17,10 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { getDisplayName } from '@/lib/utils/cn';
-import { channelLabel, formatSlaRemaining } from '@/lib/utils/format';
+import { channelLabel, formatSlaRemaining, formatDateTime } from '@/lib/utils/format';
 import type { TicketDetail } from '../types';
 import { PanelLoading } from '@/components/feedback/states';
-import { CheckCircle2, RotateCcw, Trash2, UserPlus, Clock, UserCheck, Edit3, Users, ChevronDown, Tag, AlertCircle } from 'lucide-react';
+import { CheckCircle2, RotateCcw, Trash2, UserPlus, Clock, UserCheck, Edit3, Users, ChevronDown, Tag, AlertCircle, Calendar, User } from 'lucide-react';
 
 const STATUSES = ['NEW', 'OPEN', 'IN_PROGRESS', 'WAITING_FOR_CUSTOMER', 'WAITING_INTERNAL', 'RESOLVED', 'CLOSED', 'REOPENED'] as const;
 const PRIORITIES = ['LOW', 'MEDIUM', 'HIGH', 'URGENT'] as const;
@@ -215,21 +215,38 @@ export function TicketHeaderView({
   onDelete: () => void;
 }) {
   const channel = conversationChannel ?? ticket.source;
+  const creatorName = ticket.createdBy
+    ? getDisplayName(ticket.createdBy.firstName, ticket.createdBy.lastName, ticket.createdBy.email)
+    : ticket.customer?.displayName ?? 'Customer';
 
   return (
-    <div className="border-b border-border bg-card/95 px-5 py-3 space-y-2.5 shadow-xs">
-      {/* Top Single Row Header: ID + Source + Title + SLA */}
-      <div className="flex items-center justify-between gap-3">
-        <div className="flex items-center gap-2.5 min-w-0 flex-1">
-          <span className="rounded-md bg-amber-500/10 px-2.5 py-1 font-mono text-xs font-bold text-amber-700 dark:text-amber-400 border border-amber-500/20 shrink-0">
-            #{ticket.ticketNumber}
-          </span>
-          <span className="rounded-md bg-muted/80 border border-border/60 px-2 py-0.5 text-[10px] font-bold uppercase text-muted-foreground shrink-0 tracking-wider">
-            {channelLabel(channel)}
-          </span>
+    <div className="border-b border-border bg-card/95 px-5 py-3.5 space-y-3 shadow-xs">
+      {/* Top Section: Ticket ID + Source + Creator + Date + SLA */}
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div className="min-w-0 flex-1 space-y-1.5">
+          {/* Metadata Row: ID, Source, Creator Name, Date */}
+          <div className="flex flex-wrap items-center gap-2 text-xs">
+            <span className="rounded-md bg-amber-500/10 px-2.5 py-1 font-mono text-xs font-bold text-amber-700 dark:text-amber-400 border border-amber-500/20 shrink-0">
+              #{ticket.ticketNumber}
+            </span>
+            <span className="rounded-md bg-muted/80 border border-border/60 px-2 py-0.5 text-[10px] font-bold uppercase text-muted-foreground shrink-0 tracking-wider">
+              {channelLabel(channel)}
+            </span>
+            <span className="text-muted-foreground/60">•</span>
+            <div className="flex items-center gap-1.5 text-muted-foreground text-xs">
+              <User className="h-3.5 w-3.5 text-amber-600 dark:text-amber-400 shrink-0" />
+              <span className="font-semibold text-foreground">{creatorName}</span>
+            </div>
+            <span className="text-muted-foreground/60">•</span>
+            <div className="flex items-center gap-1.5 text-muted-foreground text-xs">
+              <Calendar className="h-3.5 w-3.5 text-amber-600 dark:text-amber-400 shrink-0" />
+              <span>{formatDateTime(ticket.createdAt)}</span>
+            </div>
+          </div>
 
+          {/* Title Row */}
           {editingTitle ? (
-            <div className="flex gap-2 flex-1 max-w-md">
+            <div className="flex gap-2 flex-1 max-w-md pt-1">
               <Input
                 value={titleDraft}
                 onChange={(e) => onTitleDraftChange(e.target.value)}
@@ -243,8 +260,8 @@ export function TicketHeaderView({
               </Button>
             </div>
           ) : (
-            <div className="flex items-center gap-2 min-w-0">
-              <h2 className="truncate text-base font-bold tracking-tight text-foreground">{ticket.title}</h2>
+            <div className="flex items-center gap-2 min-w-0 pt-0.5">
+              <h2 className="truncate text-lg font-bold tracking-tight text-foreground">{ticket.title}</h2>
               {isAdmin && (
                 <Button size="sm" variant="ghost" className="h-6 w-6 p-0 text-muted-foreground hover:text-foreground shrink-0" onClick={onStartEditTitle}>
                   <Edit3 className="h-3.5 w-3.5" />
@@ -304,7 +321,7 @@ export function TicketHeaderView({
       )}
 
       {/* Single Inline Controls Toolbar: Status | Priority | Assignee | Actions */}
-      <div className="flex flex-wrap items-center gap-2 pt-1 border-t border-border/40">
+      <div className="flex flex-wrap items-center gap-2 pt-1.5 border-t border-border/40">
         {/* Status Custom Styled Select */}
         <div className="relative inline-flex items-center">
           <Tag className="pointer-events-none absolute left-2.5 h-3.5 w-3.5 text-muted-foreground" />
