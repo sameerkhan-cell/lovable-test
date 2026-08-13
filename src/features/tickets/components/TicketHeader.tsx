@@ -29,30 +29,27 @@ function statusBadgeStyle(status: string) {
   switch (status) {
     case 'RESOLVED':
     case 'CLOSED':
-      return 'bg-slate-500/10 text-slate-600 dark:text-slate-400 border-slate-500/20';
+      return 'bg-slate-500/10 text-slate-700 dark:text-slate-300 border-slate-300 dark:border-slate-700';
     case 'WAITING_FOR_CUSTOMER':
     case 'WAITING_INTERNAL':
     case 'PENDING':
-      return 'bg-amber-500/15 text-amber-700 dark:text-amber-400 border-amber-500/30';
     case 'IN_PROGRESS':
     case 'OPEN':
     case 'NEW':
-      return 'bg-teal-500/15 text-teal-700 dark:text-teal-400 border-teal-500/30';
     default:
-      return 'bg-muted text-muted-foreground border-border';
+      return 'bg-amber-500/10 text-amber-800 dark:text-amber-300 border-amber-500/30';
   }
 }
 
 function priorityBadgeStyle(priority: string) {
   switch (priority) {
     case 'URGENT':
-      return 'bg-amber-600/15 text-amber-700 dark:text-amber-400 border-amber-600/30';
+      return 'bg-amber-600/20 text-amber-800 dark:text-amber-300 border-amber-600/40 font-bold';
     case 'HIGH':
-      return 'bg-amber-500/15 text-amber-700 dark:text-amber-400 border-amber-500/30';
     case 'MEDIUM':
-      return 'bg-teal-500/15 text-teal-700 dark:text-teal-400 border-teal-500/30';
+      return 'bg-amber-500/15 text-amber-800 dark:text-amber-300 border-amber-500/30';
     default:
-      return 'bg-slate-500/15 text-slate-600 dark:text-slate-400 border-slate-500/20';
+      return 'bg-slate-500/10 text-slate-700 dark:text-slate-400 border-slate-300 dark:border-slate-700';
   }
 }
 
@@ -220,38 +217,36 @@ export function TicketHeaderView({
   const channel = conversationChannel ?? ticket.source;
 
   return (
-    <div className="border-b border-border bg-card/90 px-5 py-3.5 space-y-3 shadow-xs">
-      {/* Top Header Row */}
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="min-w-0 flex-1">
-          <div className="flex items-center gap-2">
-            <span className="rounded-lg bg-amber-500/10 px-2.5 py-0.5 font-mono text-xs font-bold text-amber-700 dark:text-amber-400 border border-amber-500/20">
-              #{ticket.ticketNumber}
-            </span>
-            <span className="text-xs uppercase font-bold text-muted-foreground tracking-wider">
-              {channelLabel(channel)}
-            </span>
-          </div>
+    <div className="border-b border-border bg-card/95 px-5 py-3 space-y-2.5 shadow-xs">
+      {/* Top Single Row Header: ID + Source + Title + SLA */}
+      <div className="flex items-center justify-between gap-3">
+        <div className="flex items-center gap-2.5 min-w-0 flex-1">
+          <span className="rounded-md bg-amber-500/10 px-2.5 py-1 font-mono text-xs font-bold text-amber-700 dark:text-amber-400 border border-amber-500/20 shrink-0">
+            #{ticket.ticketNumber}
+          </span>
+          <span className="rounded-md bg-muted/80 border border-border/60 px-2 py-0.5 text-[10px] font-bold uppercase text-muted-foreground shrink-0 tracking-wider">
+            {channelLabel(channel)}
+          </span>
 
           {editingTitle ? (
-            <div className="mt-2 flex gap-2">
+            <div className="flex gap-2 flex-1 max-w-md">
               <Input
                 value={titleDraft}
                 onChange={(e) => onTitleDraftChange(e.target.value)}
-                className="h-9 text-sm rounded-lg"
+                className="h-8 text-xs rounded-md"
               />
-              <Button size="sm" className="bg-amber-600 hover:bg-amber-700 text-white" onClick={onSaveTitle} disabled={isUpdating}>
+              <Button size="sm" className="h-8 bg-amber-600 hover:bg-amber-700 text-white text-xs" onClick={onSaveTitle} disabled={isUpdating}>
                 Save
               </Button>
-              <Button size="sm" variant="outline" onClick={onCancelEditTitle}>
+              <Button size="sm" variant="outline" className="h-8 text-xs" onClick={onCancelEditTitle}>
                 Cancel
               </Button>
             </div>
           ) : (
-            <div className="mt-1.5 flex items-center gap-2">
-              <h2 className="truncate text-lg font-bold tracking-tight text-foreground">{ticket.title}</h2>
+            <div className="flex items-center gap-2 min-w-0">
+              <h2 className="truncate text-base font-bold tracking-tight text-foreground">{ticket.title}</h2>
               {isAdmin && (
-                <Button size="sm" variant="ghost" className="h-7 w-7 p-0 text-muted-foreground hover:text-foreground" onClick={onStartEditTitle}>
+                <Button size="sm" variant="ghost" className="h-6 w-6 p-0 text-muted-foreground hover:text-foreground shrink-0" onClick={onStartEditTitle}>
                   <Edit3 className="h-3.5 w-3.5" />
                 </Button>
               )}
@@ -259,28 +254,24 @@ export function TicketHeaderView({
           )}
         </div>
 
-        {/* SLA Badge */}
+        {/* SLA Countdown Pill */}
         {sla && (
-          <div className={`flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold ${
-            sla === 'Breached' 
-              ? 'border-amber-600/30 bg-amber-600/10 text-amber-700 dark:text-amber-400' 
-              : 'border-amber-500/30 bg-amber-500/10 text-amber-600 dark:text-amber-400'
-          }`}>
+          <div className="flex items-center gap-1.5 rounded-lg border border-amber-500/30 bg-amber-500/10 px-2.5 py-1 text-xs font-semibold text-amber-700 dark:text-amber-400 shrink-0">
             <Clock className="h-3.5 w-3.5 animate-pulse" />
             <span>SLA: {sla}</span>
           </div>
         )}
       </div>
 
-      {/* Collaborators Row */}
+      {/* Collaborators Bar if active */}
       {showCollaborators && (collaborators.length > 0 || availableToAdd.length > 0) && (
-        <div className="flex flex-wrap items-center gap-2 text-xs pt-1">
-          <div className="flex items-center gap-1 text-muted-foreground font-semibold">
+        <div className="flex flex-wrap items-center gap-2 text-xs pt-0.5">
+          <div className="flex items-center gap-1 text-muted-foreground font-medium text-[11px]">
             <Users className="h-3.5 w-3.5 text-amber-600 dark:text-amber-400" />
             <span>Collaborators:</span>
           </div>
           {collaborators.map((c) => (
-            <Badge key={c.userId} variant="secondary" className="gap-1 text-[11px] bg-muted/70 font-medium">
+            <Badge key={c.userId} variant="secondary" className="gap-1 text-[10px] bg-muted/80 font-medium">
               {getDisplayName(c.user.firstName, c.user.lastName, c.user.email)}
               <button type="button" className="ml-1 text-muted-foreground hover:text-amber-600" onClick={() => onRemoveCollaborator(c.userId)}>×</button>
             </Badge>
@@ -289,7 +280,7 @@ export function TicketHeaderView({
             <div className="flex items-center gap-1">
               <div className="relative inline-flex items-center">
                 <select
-                  className="h-7 appearance-none rounded-lg border border-border bg-background pl-2.5 pr-7 text-xs font-medium text-foreground focus:ring-1 focus:ring-amber-500"
+                  className="h-6 appearance-none rounded-md border border-border bg-background pl-2 pr-6 text-[11px] font-medium text-foreground focus:ring-1 focus:ring-amber-500"
                   value={addUserId}
                   onChange={(e) => onAddUserIdChange(e.target.value)}
                 >
@@ -300,10 +291,10 @@ export function TicketHeaderView({
                     </option>
                   ))}
                 </select>
-                <ChevronDown className="pointer-events-none absolute right-2 h-3.5 w-3.5 text-muted-foreground" />
+                <ChevronDown className="pointer-events-none absolute right-1.5 h-3 w-3 text-muted-foreground" />
               </div>
               {addUserId && (
-                <Button size="sm" variant="ghost" className="h-7 px-2 text-xs" onClick={onAddCollaborator}>
+                <Button size="sm" variant="ghost" className="h-6 px-1.5 text-[11px]" onClick={onAddCollaborator}>
                   Add
                 </Button>
               )}
@@ -312,97 +303,97 @@ export function TicketHeaderView({
         </div>
       )}
 
-      {/* Controls & Dropdowns Toolbar */}
-      <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-border/50">
-        <div className="flex flex-wrap items-center gap-2">
-          {/* Status Custom Styled Select */}
-          <div className="relative inline-flex items-center">
-            <Tag className="pointer-events-none absolute left-2.5 h-3.5 w-3.5 text-muted-foreground" />
-            <select
-              className={`h-8 appearance-none rounded-lg border pl-8 pr-7 text-xs font-semibold transition-all ${statusBadgeStyle(ticket.status)}`}
-              value={ticket.status}
-              disabled={isUpdating}
-              onChange={(e) => onStatusChange(e.target.value)}
-            >
-              {STATUSES.map((s) => (
-                <option key={s} value={s} className="bg-card text-foreground">{s.replace(/_/g, ' ')}</option>
-              ))}
-            </select>
-            <ChevronDown className="pointer-events-none absolute right-2 h-3.5 w-3.5 opacity-60" />
-          </div>
-
-          {/* Priority Custom Styled Select */}
-          <div className="relative inline-flex items-center">
-            <AlertCircle className="pointer-events-none absolute left-2.5 h-3.5 w-3.5 text-muted-foreground" />
-            <select
-              className={`h-8 appearance-none rounded-lg border pl-8 pr-7 text-xs font-semibold transition-all ${priorityBadgeStyle(ticket.priority)}`}
-              value={ticket.priority}
-              disabled={isUpdating}
-              onChange={(e) => onPriorityChange(e.target.value)}
-            >
-              {PRIORITIES.map((p) => (
-                <option key={p} value={p} className="bg-card text-foreground">{p}</option>
-              ))}
-            </select>
-            <ChevronDown className="pointer-events-none absolute right-2 h-3.5 w-3.5 opacity-60" />
-          </div>
-
-          {/* Assignee Selector */}
-          {isAdmin ? (
-            <div className="relative inline-flex items-center">
-              <UserCheck className="pointer-events-none absolute left-2.5 h-3.5 w-3.5 text-amber-600 dark:text-amber-400" />
-              <select
-                className="h-8 appearance-none rounded-lg border border-border bg-background pl-8 pr-7 text-xs font-semibold text-foreground focus:ring-1 focus:ring-amber-500"
-                value={ticket.assignee?.id ?? ''}
-                disabled={isUpdating}
-                onChange={(e) => onAssignUser(e.target.value)}
-              >
-                <option value="">Unassigned</option>
-                {agents.map((u) => (
-                  <option key={u.id} value={u.id}>
-                    {getDisplayName(u.firstName, u.lastName, u.email)}
-                  </option>
-                ))}
-              </select>
-              <ChevronDown className="pointer-events-none absolute right-2 h-3.5 w-3.5 text-muted-foreground" />
-            </div>
-          ) : (
-            <div className="flex items-center gap-1.5 text-xs text-muted-foreground bg-muted/60 rounded-lg px-3 py-1 font-medium">
-              <UserCheck className="h-3.5 w-3.5 text-amber-600 dark:text-amber-400" />
-              <span>
-                {ticket.assignee
-                  ? getDisplayName(ticket.assignee.firstName, ticket.assignee.lastName, ticket.assignee.email)
-                  : 'Unassigned'}
-              </span>
-            </div>
-          )}
+      {/* Single Inline Controls Toolbar: Status | Priority | Assignee | Actions */}
+      <div className="flex flex-wrap items-center gap-2 pt-1 border-t border-border/40">
+        {/* Status Custom Styled Select */}
+        <div className="relative inline-flex items-center">
+          <Tag className="pointer-events-none absolute left-2.5 h-3.5 w-3.5 text-muted-foreground" />
+          <select
+            className={`h-8 appearance-none rounded-lg border pl-8 pr-7 text-xs font-semibold transition-all ${statusBadgeStyle(ticket.status)}`}
+            value={ticket.status}
+            disabled={isUpdating}
+            onChange={(e) => onStatusChange(e.target.value)}
+          >
+            {STATUSES.map((s) => (
+              <option key={s} value={s} className="bg-card text-foreground">{s.replace(/_/g, ' ')}</option>
+            ))}
+          </select>
+          <ChevronDown className="pointer-events-none absolute right-2 h-3.5 w-3.5 opacity-60" />
         </div>
 
-        {/* Action Buttons */}
-        <div className="flex flex-wrap items-center gap-2">
-          <Button size="sm" variant="outline" className="h-8 text-xs font-semibold gap-1.5 rounded-lg border-border" onClick={onAssignMe} disabled={isAssigning}>
-            <UserPlus className="h-3.5 w-3.5" />
-            {isAssigning ? 'Assigning...' : 'Assign to me'}
+        {/* Priority Custom Styled Select */}
+        <div className="relative inline-flex items-center">
+          <AlertCircle className="pointer-events-none absolute left-2.5 h-3.5 w-3.5 text-muted-foreground" />
+          <select
+            className={`h-8 appearance-none rounded-lg border pl-8 pr-7 text-xs font-semibold transition-all ${priorityBadgeStyle(ticket.priority)}`}
+            value={ticket.priority}
+            disabled={isUpdating}
+            onChange={(e) => onPriorityChange(e.target.value)}
+          >
+            {PRIORITIES.map((p) => (
+              <option key={p} value={p} className="bg-card text-foreground">{p}</option>
+            ))}
+          </select>
+          <ChevronDown className="pointer-events-none absolute right-2 h-3.5 w-3.5 opacity-60" />
+        </div>
+
+        {/* Assignee Selector */}
+        {isAdmin ? (
+          <div className="relative inline-flex items-center">
+            <UserCheck className="pointer-events-none absolute left-2.5 h-3.5 w-3.5 text-amber-600 dark:text-amber-400" />
+            <select
+              className="h-8 appearance-none rounded-lg border border-border bg-background pl-8 pr-7 text-xs font-semibold text-foreground focus:ring-1 focus:ring-amber-500"
+              value={ticket.assignee?.id ?? ''}
+              disabled={isUpdating}
+              onChange={(e) => onAssignUser(e.target.value)}
+            >
+              <option value="">Unassigned</option>
+              {agents.map((u) => (
+                <option key={u.id} value={u.id}>
+                  {getDisplayName(u.firstName, u.lastName, u.email)}
+                </option>
+              ))}
+            </select>
+            <ChevronDown className="pointer-events-none absolute right-2 h-3.5 w-3.5 text-muted-foreground" />
+          </div>
+        ) : (
+          <div className="flex items-center gap-1.5 h-8 text-xs text-muted-foreground bg-muted/60 border border-border/60 rounded-lg px-2.5 font-medium">
+            <UserCheck className="h-3.5 w-3.5 text-amber-600 dark:text-amber-400" />
+            <span>
+              {ticket.assignee
+                ? getDisplayName(ticket.assignee.firstName, ticket.assignee.lastName, ticket.assignee.email)
+                : 'Unassigned'}
+            </span>
+          </div>
+        )}
+
+        <div className="h-4 w-px bg-border/80 mx-0.5" />
+
+        {/* Assign To Me Action */}
+        <Button size="sm" variant="outline" className="h-8 text-xs font-semibold gap-1.5 rounded-lg border-border" onClick={onAssignMe} disabled={isAssigning}>
+          <UserPlus className="h-3.5 w-3.5" />
+          {isAssigning ? 'Assigning...' : 'Assign to me'}
+        </Button>
+
+        {/* Resolve / Reopen Action */}
+        {!isClosed ? (
+          <Button size="sm" className="h-8 text-xs font-semibold gap-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white shadow-xs" onClick={onResolve} disabled={isResolving}>
+            <CheckCircle2 className="h-3.5 w-3.5" />
+            {isResolving ? 'Resolving...' : 'Resolve'}
           </Button>
+        ) : (
+          <Button size="sm" variant="outline" className="h-8 text-xs font-semibold gap-1.5 rounded-lg" onClick={onReopen} disabled={isReopening}>
+            <RotateCcw className="h-3.5 w-3.5" />
+            {isReopening ? 'Reopening...' : 'Reopen'}
+          </Button>
+        )}
 
-          {!isClosed ? (
-            <Button size="sm" className="h-8 text-xs font-semibold gap-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white shadow-xs" onClick={onResolve} disabled={isResolving}>
-              <CheckCircle2 className="h-3.5 w-3.5" />
-              {isResolving ? 'Resolving...' : 'Resolve'}
-            </Button>
-          ) : (
-            <Button size="sm" variant="outline" className="h-8 text-xs font-semibold gap-1.5 rounded-lg" onClick={onReopen} disabled={isReopening}>
-              <RotateCcw className="h-3.5 w-3.5" />
-              {isReopening ? 'Reopening...' : 'Reopen'}
-            </Button>
-          )}
-
-          {isAdmin && (
-            <Button size="sm" variant="ghost" className="h-8 w-8 p-0 text-amber-700 dark:text-amber-500 hover:bg-amber-500/10 rounded-lg" onClick={onDelete} disabled={isDeleting}>
-              <Trash2 className="h-3.5 w-3.5" />
-            </Button>
-          )}
-        </div>
+        {/* Delete Action (Admin Only) */}
+        {isAdmin && (
+          <Button size="sm" variant="ghost" className="h-8 w-8 p-0 text-amber-700 dark:text-amber-500 hover:bg-amber-500/10 rounded-lg ml-auto" onClick={onDelete} disabled={isDeleting}>
+            <Trash2 className="h-3.5 w-3.5" />
+          </Button>
+        )}
       </div>
     </div>
   );
