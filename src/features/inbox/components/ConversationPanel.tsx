@@ -78,7 +78,7 @@ export function ConversationPanel({
 
   if (!showClientChat) {
     return (
-      <div className="flex h-full min-w-0 flex-1 flex-col bg-slate-950/40">
+      <div className="flex h-full min-w-0 flex-1 flex-col bg-background">
         <TicketHeader ticketId={ticketId} onDeleted={onTicketDeleted} />
         <TicketNotesPanel ticketId={ticketId} />
       </div>
@@ -86,7 +86,7 @@ export function ConversationPanel({
   }
 
   return (
-    <div className="flex h-full min-w-0 flex-1 flex-col bg-slate-950/40">
+    <div className="flex h-full min-w-0 flex-1 flex-col bg-background">
       <TicketHeader
         ticketId={ticketId}
         conversationChannel={conversation?.channel}
@@ -94,11 +94,11 @@ export function ConversationPanel({
       />
 
       {!whatsappConnected && (
-        <div className="flex items-center gap-2 border-b border-amber-500/30 bg-amber-950/40 px-4 py-2 text-xs text-amber-300">
-          <AlertCircle className="h-4 w-4 shrink-0 text-amber-400" />
+        <div className="flex items-center gap-2 border-b border-amber-300 bg-amber-50 px-4 py-2 text-xs text-amber-900 dark:border-amber-500/30 dark:bg-amber-950/40 dark:text-amber-300">
+          <AlertCircle className="h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400" />
           <span>
             <strong>Customer WhatsApp messages</strong> require active account connection.{' '}
-            <Link to="/settings/whatsapp" className="font-semibold underline hover:text-white">
+            <Link to="/settings/whatsapp" className="font-semibold underline hover:text-emerald-600 dark:hover:text-white">
               Connect in Settings
             </Link>
           </span>
@@ -123,14 +123,14 @@ export function ConversationPanel({
             </div>
           )}
 
-          <Separator className="bg-slate-800/80 my-4" />
-          <h3 className="mb-2 text-xs font-bold uppercase tracking-wider text-slate-300">Internal Notes & Team Comments</h3>
-          <div className="min-h-[280px] rounded-xl border border-slate-800/80 bg-slate-900/60 overflow-hidden shadow-xs">
+          <Separator className="bg-border my-4" />
+          <h3 className="mb-2 text-xs font-bold uppercase tracking-wider text-muted-foreground">Internal Notes & Team Comments</h3>
+          <div className="min-h-[280px] rounded-xl border border-border bg-card overflow-hidden shadow-xs">
             <TicketNotesPanel ticketId={ticketId} />
           </div>
 
-          <Separator className="bg-slate-800/80 my-4" />
-          <h3 className="mb-2 text-xs font-bold uppercase tracking-wider text-slate-300">Activity Timeline</h3>
+          <Separator className="bg-border my-4" />
+          <h3 className="mb-2 text-xs font-bold uppercase tracking-wider text-muted-foreground">Activity Timeline</h3>
           {timelineLoading ? (
             <PanelLoading label="Loading timeline events..." />
           ) : (
@@ -138,7 +138,7 @@ export function ConversationPanel({
           )}
         </ScrollArea>
 
-        <div className="border-t border-slate-800/80 bg-slate-950/80 p-4">
+        <div className="border-t border-border bg-card p-4">
           <MessageComposer
             canSendCustomer={whatsappConnected}
             isSending={sendMessage.isPending}

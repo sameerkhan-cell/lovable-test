@@ -44,16 +44,18 @@ function NoteBubble({
   return (
     <div
       className={`rounded-lg border p-3 ${
-        variant === 'internal' ? 'border-amber-200 bg-amber-50/50' : 'border-border bg-card'
+        variant === 'internal'
+          ? 'border-amber-300/80 bg-amber-50/80 text-amber-950 dark:border-amber-500/30 dark:bg-amber-950/40 dark:text-amber-200'
+          : 'border-border bg-card text-foreground'
       }`}
     >
-      <div className="mb-1 flex items-center justify-between gap-2 text-xs text-muted-foreground">
-        <span>
-          {variant === 'internal' ? 'Internal' : isCustomer ? 'Customer' : 'Agent'} · {authorName}
+      <div className="mb-1 flex items-center justify-between gap-2 text-xs opacity-75">
+        <span className="font-semibold">
+          {variant === 'internal' ? 'Internal Note' : isCustomer ? 'Customer' : 'Agent'} · {authorName}
         </span>
-        <span title={formatDateTime(item.createdAt)}>
+        <span title={formatDateTime(item.createdAt)} className="font-mono text-[10px]">
           {formatDateTime(item.createdAt)}
-          <span className="ml-1 text-[10px]">({formatRelativeTime(item.createdAt)})</span>
+          <span className="ml-1">({formatRelativeTime(item.createdAt)})</span>
         </span>
       </div>
       <MarkdownContent content={text} />
@@ -108,11 +110,11 @@ export function TicketNotesPanel({ ticketId }: { ticketId: string }) {
   const isSendingClient = addComment.isPending;
 
   return (
-    <div className="flex h-full min-h-0 flex-col">
+    <div className="flex h-full min-h-0 flex-col bg-background text-foreground">
       {ticket?.createdBy && (
-        <div className="border-b border-border bg-muted/30 px-4 py-2 text-xs text-muted-foreground">
+        <div className="border-b border-border bg-muted/40 px-4 py-2 text-xs text-muted-foreground">
           Created by{' '}
-          <span className="font-medium text-foreground">
+          <span className="font-semibold text-foreground">
             {getDisplayName(
               ticket.createdBy.firstName,
               ticket.createdBy.lastName,
@@ -128,11 +130,11 @@ export function TicketNotesPanel({ ticketId }: { ticketId: string }) {
       <ScrollArea className="flex-1">
         <div className="space-y-6 p-4">
           <section>
-            <h3 className="mb-1 text-sm font-semibold">Internal notes</h3>
+            <h3 className="mb-1 text-xs font-bold uppercase tracking-wider text-muted-foreground">Internal notes</h3>
             <p className="mb-3 text-xs text-muted-foreground">Team only — customer cannot see these.</p>
             <div className="space-y-3">
               {internalItems.length === 0 && (
-                <p className="text-sm text-muted-foreground">No internal notes yet.</p>
+                <p className="text-xs text-muted-foreground italic">No internal notes yet.</p>
               )}
               {internalItems.map((item) => (
                 <NoteBubble key={item.id} item={item} variant="internal" />
@@ -141,13 +143,13 @@ export function TicketNotesPanel({ ticketId }: { ticketId: string }) {
           </section>
 
           <section className="border-t border-border pt-4">
-            <h3 className="mb-1 text-sm font-semibold">Client comments</h3>
+            <h3 className="mb-1 text-xs font-bold uppercase tracking-wider text-muted-foreground">Client comments</h3>
             <p className="mb-3 text-xs text-muted-foreground">
               Visible to customer in their portal. Customer replies appear here too.
             </p>
             <div className="space-y-3">
               {clientItems.length === 0 && (
-                <p className="text-sm text-muted-foreground">No client messages yet.</p>
+                <p className="text-xs text-muted-foreground italic">No client messages yet.</p>
               )}
               {clientItems.map((item) => (
                 <NoteBubble key={item.id} item={item} variant="client" />
@@ -159,7 +161,7 @@ export function TicketNotesPanel({ ticketId }: { ticketId: string }) {
 
       <div className="space-y-4 border-t border-border bg-card p-4">
         <div>
-          <p className="mb-2 text-xs font-medium text-muted-foreground">Add internal note</p>
+          <p className="mb-2 text-xs font-semibold text-muted-foreground">Add internal note</p>
           <MarkdownEditor
             value={internalContent}
             onChange={setInternalContent}
@@ -167,7 +169,7 @@ export function TicketNotesPanel({ ticketId }: { ticketId: string }) {
             mentionSlot={
               <div className="ml-auto flex items-center gap-1">
                 <select
-                  className="h-8 rounded-md border border-border bg-background px-2 text-xs"
+                  className="h-8 rounded-md border border-border bg-background px-2 text-xs text-foreground outline-none"
                   value={mentionUserId}
                   onChange={(e) => setMentionUserId(e.target.value)}
                 >
@@ -202,7 +204,7 @@ export function TicketNotesPanel({ ticketId }: { ticketId: string }) {
         </div>
 
         <div className="border-t border-border pt-4">
-          <p className="mb-2 text-xs font-medium text-muted-foreground">Message for client</p>
+          <p className="mb-2 text-xs font-semibold text-muted-foreground">Message for client</p>
           <MarkdownEditor
             value={clientContent}
             onChange={setClientContent}
