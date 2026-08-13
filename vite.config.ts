@@ -9,7 +9,7 @@ export default defineConfig(({ mode }) => {
     env.VITE_BACKEND_TARGET ||
     (mode === 'production'
       ? 'https://ticket-backend-3y3j4p-1610bb-94-130-35-208.traefik.me'
-      : 'http://localhost:3000');
+      : 'http://127.0.0.1:3000');
 
   return {
     plugins: [react(), tailwindcss()],
