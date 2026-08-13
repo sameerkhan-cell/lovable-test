@@ -221,24 +221,33 @@ export function TicketHeaderView({
 
   return (
     <div className="border-b border-border bg-card/95 px-5 py-3.5 space-y-3 shadow-xs">
-      {/* Top Section: Ticket ID + Source + Creator + Date + SLA */}
+      {/* Top Section: Readable Ticket ID + Clean Channel Badge + Creator + Formatted Date + SLA */}
       <div className="flex flex-wrap items-start justify-between gap-3">
-        <div className="min-w-0 flex-1 space-y-1.5">
-          {/* Metadata Row: ID, Source, Creator Name, Date */}
+        <div className="min-w-0 flex-1 space-y-2">
+          {/* Metadata Row: High Contrast Readable Ticket Badge, Channel, Creator, Formatted Date */}
           <div className="flex flex-wrap items-center gap-2 text-xs">
-            <span className="rounded-md bg-amber-500/10 px-2.5 py-1 font-mono text-xs font-bold text-amber-700 dark:text-amber-400 border border-amber-500/20 shrink-0">
+            {/* Highly Readable High-Contrast Ticket Number Badge */}
+            <span className="rounded-lg bg-amber-500/20 text-amber-950 dark:text-amber-200 border border-amber-500/50 px-2.5 py-1 font-mono text-xs font-extrabold shadow-2xs shrink-0">
               #{ticket.ticketNumber}
             </span>
-            <span className="rounded-md bg-muted/80 border border-border/60 px-2 py-0.5 text-[10px] font-bold uppercase text-muted-foreground shrink-0 tracking-wider">
+
+            {/* Human Readable Channel Label (e.g. Direct Ticket, WhatsApp, Email) */}
+            <span className="rounded-md bg-muted/90 border border-border px-2 py-0.5 text-[10px] font-bold uppercase text-foreground shrink-0 tracking-wider">
               {channelLabel(channel)}
             </span>
+
             <span className="text-muted-foreground/60">•</span>
-            <div className="flex items-center gap-1.5 text-muted-foreground text-xs">
+
+            {/* Creator Badge */}
+            <div className="flex items-center gap-1.5 rounded-md bg-amber-500/10 border border-amber-500/20 px-2 py-0.5 text-xs text-foreground font-semibold">
               <User className="h-3.5 w-3.5 text-amber-600 dark:text-amber-400 shrink-0" />
-              <span className="font-semibold text-foreground">{creatorName}</span>
+              <span>{creatorName}</span>
             </div>
+
             <span className="text-muted-foreground/60">•</span>
-            <div className="flex items-center gap-1.5 text-muted-foreground text-xs">
+
+            {/* Formatted Creation Date Badge e.g. 13-August-2026 5:00 PM */}
+            <div className="flex items-center gap-1.5 rounded-md bg-muted/80 border border-border px-2 py-0.5 text-xs text-foreground font-semibold">
               <Calendar className="h-3.5 w-3.5 text-amber-600 dark:text-amber-400 shrink-0" />
               <span>{formatDateTime(ticket.createdAt)}</span>
             </div>
@@ -261,7 +270,7 @@ export function TicketHeaderView({
             </div>
           ) : (
             <div className="flex items-center gap-2 min-w-0 pt-0.5">
-              <h2 className="truncate text-lg font-bold tracking-tight text-foreground">{ticket.title}</h2>
+              <h2 className="truncate text-lg font-extrabold tracking-tight text-foreground">{ticket.title}</h2>
               {isAdmin && (
                 <Button size="sm" variant="ghost" className="h-6 w-6 p-0 text-muted-foreground hover:text-foreground shrink-0" onClick={onStartEditTitle}>
                   <Edit3 className="h-3.5 w-3.5" />

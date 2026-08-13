@@ -14,14 +14,17 @@ export function formatSlaRemaining(iso: string | null | undefined): string | nul
 }
 
 export function channelLabel(channel: string): string {
+  if (!channel) return 'Direct Ticket';
   const map: Record<string, string> = {
     WHATSAPP: 'WhatsApp',
     EMAIL: 'Email',
     WEB: 'Web Chat',
     WEBCHAT: 'Web Chat',
     PHONE: 'Phone',
+    API: 'Direct Ticket',
+    DIRECT: 'Direct Ticket',
   };
-  return map[channel] ?? channel;
+  return map[channel.toUpperCase()] ?? channel;
 }
 
 export function formatDuration(ms: number | null | undefined): string {
@@ -37,7 +40,24 @@ export function formatDuration(ms: number | null | undefined): string {
 
 export function formatDateTime(iso: string | null | undefined): string {
   if (!iso) return '—';
-  return new Date(iso).toLocaleString();
+  const d = new Date(iso);
+  if (isNaN(d.getTime())) return '—';
+
+  const day = d.getDate();
+  const months = [
+    'January', 'February', 'March', 'April', 'May', 'June',
+    'July', 'August', 'September', 'October', 'November', 'December'
+  ];
+  const month = months[d.getMonth()];
+  const year = d.getFullYear();
+
+  let hours = d.getHours();
+  const minutes = String(d.getMinutes()).padStart(2, '0');
+  const ampm = hours >= 12 ? 'PM' : 'AM';
+  hours = hours % 12;
+  hours = hours ? hours : 12;
+
+  return `${day}-${month}-${year} ${hours}:${minutes} ${ampm}`;
 }
 
 export function attachmentIcon(mimeType: string): string {
