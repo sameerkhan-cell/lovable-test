@@ -106,8 +106,8 @@ export function MarkdownEditor({
   ];
 
   return (
-    <div className="space-y-2 rounded-xl border border-border bg-background text-foreground transition-colors">
-      <div className="flex flex-wrap items-center gap-1 border-b border-border p-2 bg-muted/30 rounded-t-xl">
+    <div className="space-y-2 rounded-lg border border-border bg-background">
+      <div className="flex flex-wrap items-center gap-1 border-b border-border p-2">
         {tools.map((tool) => {
           const Icon = tool.icon;
           return (
@@ -116,11 +116,11 @@ export function MarkdownEditor({
               type="button"
               variant="ghost"
               size="icon"
-              className="h-7 w-7 text-muted-foreground hover:text-foreground"
+              className="h-8 w-8"
               title={tool.title}
               onClick={tool.action}
             >
-              <Icon className="h-3.5 w-3.5" />
+              <Icon className="h-4 w-4" />
             </Button>
           );
         })}
@@ -132,7 +132,7 @@ export function MarkdownEditor({
         onChange={(e) => onChange(e.target.value)}
         placeholder={placeholder}
         className={cn(
-          'w-full resize-y rounded-b-xl bg-transparent px-3 py-2 text-xs text-foreground placeholder:text-muted-foreground outline-none',
+          'w-full resize-y rounded-b-lg bg-transparent px-3 py-2 text-sm outline-none',
         )}
         style={{ minHeight }}
       />

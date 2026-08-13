@@ -1,4 +1,4 @@
-import { Inbox, MessageSquare, User, AlertTriangle, ServerCrash, Sparkles } from 'lucide-react';
+import { Inbox, MessageSquare, User, AlertTriangle, ServerCrash } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
 export function EmptyState({
@@ -11,14 +11,13 @@ export function EmptyState({
   description?: string;
 }) {
   return (
-    <div className="flex h-full flex-col items-center justify-center p-8 text-center bg-slate-950/40">
-      <div className="relative mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-emerald-500/10 to-teal-900/30 border border-emerald-500/20 text-emerald-400 shadow-inner">
-        <Icon className="h-7 w-7" />
-        <Sparkles className="absolute -top-1 -right-1 h-4 w-4 text-emerald-400 animate-pulse" />
+    <div className="flex flex-col items-center justify-center px-6 py-12 text-center">
+      <div className="mb-3 rounded-full bg-muted p-3">
+        <Icon className="h-6 w-6 text-muted-foreground" />
       </div>
-      <h3 className="text-base font-bold text-slate-100">{title}</h3>
+      <h3 className="text-sm font-semibold">{title}</h3>
       {description && (
-        <p className="mt-1.5 max-w-sm text-xs text-slate-400 leading-relaxed">{description}</p>
+        <p className="mt-1 max-w-xs text-sm text-muted-foreground">{description}</p>
       )}
     </div>
   );
@@ -34,15 +33,15 @@ export function ErrorState({
   onRetry?: () => void;
 }) {
   return (
-    <div className="flex h-full flex-col items-center justify-center p-8 text-center bg-slate-950/40">
-      <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-rose-950/50 border border-rose-500/30 text-rose-400">
-        <AlertTriangle className="h-6 w-6" />
+    <div className="flex flex-col items-center justify-center px-6 py-12 text-center">
+      <div className="mb-3 rounded-full bg-red-50 p-3">
+        <AlertTriangle className="h-6 w-6 text-red-600" />
       </div>
-      <h3 className="text-sm font-bold text-slate-100">{title}</h3>
-      <p className="mt-1 max-w-xs text-xs text-slate-400">{description}</p>
+      <h3 className="text-sm font-semibold">{title}</h3>
+      <p className="mt-1 max-w-xs text-sm text-muted-foreground">{description}</p>
       {onRetry && (
-        <Button variant="outline" size="sm" className="mt-4 text-xs border-slate-800 hover:border-slate-700" onClick={onRetry}>
-          Retry Connection
+        <Button variant="outline" size="sm" className="mt-4" onClick={onRetry}>
+          Retry
         </Button>
       )}
     </div>
@@ -51,16 +50,16 @@ export function ErrorState({
 
 export function ServerErrorState({ onRetry }: { onRetry?: () => void }) {
   return (
-    <div className="flex h-full flex-col items-center justify-center p-8 text-center bg-slate-950/40">
-      <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-amber-950/50 border border-amber-500/30 text-amber-400">
-        <ServerCrash className="h-6 w-6" />
+    <div className="flex flex-col items-center justify-center px-6 py-12 text-center">
+      <div className="mb-3 rounded-full bg-amber-50 p-3">
+        <ServerCrash className="h-6 w-6 text-amber-700" />
       </div>
-      <h3 className="text-sm font-bold text-slate-100">Unable to connect to support server</h3>
-      <p className="mt-1 max-w-sm text-xs text-slate-400">
-        Check that your backend server is running and accessible.
+      <h3 className="text-sm font-semibold">Unable to connect to support server</h3>
+      <p className="mt-1 max-w-sm text-sm text-muted-foreground">
+        Check that the backend is running and try again.
       </p>
       {onRetry && (
-        <Button variant="outline" size="sm" className="mt-4 text-xs" onClick={onRetry}>
+        <Button variant="outline" size="sm" className="mt-4" onClick={onRetry}>
           Retry
         </Button>
       )}
@@ -70,11 +69,11 @@ export function ServerErrorState({ onRetry }: { onRetry?: () => void }) {
 
 export function PanelLoading({ label }: { label: string }) {
   return (
-    <div className="flex h-full flex-col gap-3 p-5">
-      <div className="text-xs font-medium text-slate-400 animate-pulse">{label}</div>
-      <div className="h-10 w-56 animate-pulse rounded-lg bg-slate-900/80 border border-slate-800/50" />
-      <div className="h-36 w-full animate-pulse rounded-xl bg-slate-900/80 border border-slate-800/50" />
-      <div className="h-24 w-full animate-pulse rounded-xl bg-slate-900/80 border border-slate-800/50" />
+    <div className="flex h-full flex-col gap-3 p-4">
+      <div className="text-xs text-muted-foreground">{label}</div>
+      <div className="h-8 w-48 animate-pulse rounded bg-muted" />
+      <div className="h-32 w-full animate-pulse rounded bg-muted" />
+      <div className="h-20 w-full animate-pulse rounded bg-muted" />
     </div>
   );
 }

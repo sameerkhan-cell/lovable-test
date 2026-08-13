@@ -3,22 +3,21 @@ import { cva, type VariantProps } from 'class-variance-authority';
 import { cn } from '@/lib/utils/cn';
 
 const buttonVariants = cva(
-  'inline-flex items-center justify-center gap-2 rounded-lg text-sm font-medium transition-all active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/40 disabled:pointer-events-none disabled:opacity-50 select-none',
+  'inline-flex items-center justify-center gap-2 rounded-lg text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 disabled:pointer-events-none disabled:opacity-50',
   {
     variants: {
       variant: {
-        default:
-          'bg-emerald-500 text-slate-950 font-semibold hover:bg-emerald-400 shadow-md shadow-emerald-950/50 hover:shadow-emerald-900/40',
-        secondary: 'bg-slate-800 text-slate-200 hover:bg-slate-700 border border-slate-700/50',
-        outline: 'border border-slate-800 bg-slate-900/80 text-slate-300 hover:bg-slate-800 hover:text-white hover:border-slate-700',
-        ghost: 'text-slate-400 hover:bg-slate-800/80 hover:text-slate-100',
-        destructive: 'bg-rose-600 text-white hover:bg-rose-500 shadow-md shadow-rose-950/40',
+        default: 'bg-primary text-primary-foreground hover:bg-primary/90',
+        secondary: 'bg-muted text-foreground hover:bg-muted/80',
+        outline: 'border border-border bg-card hover:bg-muted',
+        ghost: 'hover:bg-muted',
+        destructive: 'bg-destructive text-white hover:bg-destructive/90',
       },
       size: {
-        default: 'h-9 px-4 py-2 text-sm',
-        sm: 'h-7 rounded-md px-3 text-xs',
-        lg: 'h-11 rounded-xl px-6 text-base',
-        icon: 'h-8 w-8 rounded-lg',
+        default: 'h-10 px-4 py-2',
+        sm: 'h-8 rounded-md px-3 text-xs',
+        lg: 'h-11 px-6',
+        icon: 'h-9 w-9',
       },
     },
     defaultVariants: {

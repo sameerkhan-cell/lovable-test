@@ -3,10 +3,10 @@ import { useTicket } from '@/features/tickets/hooks';
 import { Badge } from '@/components/ui/badge';
 import { ScrollArea, Separator } from '@/components/ui/scroll-area';
 import { Avatar } from '@/components/ui/avatar';
-import { ErrorState, PanelLoading } from '@/components/feedback/states';
+import { EmptyState, ErrorState, PanelLoading } from '@/components/feedback/states';
 import { formatRelativeTime } from '@/lib/utils/cn';
 import { attachmentIcon, channelLabel } from '@/lib/utils/format';
-import { User, PanelRightClose, ShieldCheck, Mail, Phone, Paperclip, MessageSquare } from 'lucide-react';
+import { User, PanelRightClose } from 'lucide-react';
 import { getFriendlyApiError } from '@/lib/api/errors';
 import { useLayoutPreferences } from '@/lib/layout/LayoutPreferencesProvider';
 import { Button } from '@/components/ui/button';
@@ -26,14 +26,12 @@ export function CustomerPanel({ ticketId }: { ticketId: string | null }) {
 
   if (!ticketId) {
     return (
-      <div className="flex h-full w-80 shrink-0 flex-col items-center justify-center border-l border-border bg-card/60 p-6 text-center">
-        <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-600 dark:text-emerald-400 mb-3 shadow-inner">
-          <User className="h-6 w-6" />
-        </div>
-        <h3 className="text-sm font-bold text-foreground">Customer 360</h3>
-        <p className="mt-1 text-xs text-muted-foreground max-w-[200px]">
-          Select a ticket to inspect customer profile, past history, and active channels.
-        </p>
+      <div className="flex h-full w-80 shrink-0 items-center justify-center border-l border-border bg-card p-4">
+        <EmptyState
+          icon={User}
+          title="Customer context"
+          description="Select a ticket to view customer profile, history, and activity."
+        />
       </div>
     );
   }
@@ -41,7 +39,7 @@ export function CustomerPanel({ ticketId }: { ticketId: string | null }) {
   if (isLoading) {
     return (
       <div className="w-80 shrink-0 border-l border-border bg-card">
-        <PanelLoading label="Loading customer profile..." />
+        <PanelLoading label="Loading customer..." />
       </div>
     );
   }
@@ -59,143 +57,152 @@ export function CustomerPanel({ ticketId }: { ticketId: string | null }) {
     );
   }
 
-  const { profile, stats, tickets, conversations, assets } = customer360;
+  const { profile, stats, tickets, conversations, activity, assets, notes } = customer360;
   const openTickets = tickets.filter((t) => OPEN.includes(t.status));
   const previousTickets = tickets.filter((t) => !OPEN.includes(t.status));
 
   return (
-    <aside className="flex h-full w-80 shrink-0 flex-col border-l border-border bg-card/70 backdrop-blur-xs transition-colors">
-      {/* Panel Header */}
-      <div className="flex items-center justify-between border-b border-border px-4 py-3 bg-card">
-        <div className="flex items-center gap-2">
-          <ShieldCheck className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
-          <span className="text-xs font-bold uppercase tracking-wider text-foreground">Customer Context</span>
-        </div>
-        <Button variant="ghost" size="icon" onClick={toggleCustomerPanel} title="Hide customer panel" className="h-7 w-7 text-muted-foreground hover:text-foreground">
+    <aside className="flex h-full w-80 shrink-0 flex-col border-l border-border bg-card">
+      <div className="flex items-center justify-between border-b border-border px-3 py-2">
+        <span className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Client info</span>
+        <Button variant="ghost" size="icon" onClick={toggleCustomerPanel} title="Hide panel">
           <PanelRightClose className="h-4 w-4" />
         </Button>
       </div>
-
-      {/* Customer Hero Profile */}
-      <div className="border-b border-border p-4 bg-muted/40">
-        <div className="flex items-center gap-3.5">
-          <Avatar name={profile.displayName} className="h-11 w-11 text-sm font-bold shadow-xs" />
-          <div className="min-w-0 flex-1">
-            <div className="font-bold text-sm text-foreground truncate">{profile.displayName}</div>
-            <div className="flex items-center gap-1.5 mt-0.5 text-xs text-muted-foreground">
-              <Mail className="h-3 w-3 shrink-0" />
-              <span className="truncate">{profile.email ?? 'No email'}</span>
-            </div>
-            <div className="flex items-center gap-1.5 mt-0.5 text-xs text-muted-foreground">
-              <Phone className="h-3 w-3 shrink-0" />
-              <span className="truncate">{profile.phone ?? 'No phone'}</span>
-            </div>
+      <div className="border-b border-border p-4">
+        <div className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+          Customer
+        </div>
+        <div className="mt-2 flex items-center gap-3">
+          <Avatar name={profile.displayName} />
+          <div>
+            <div className="font-semibold">{profile.displayName}</div>
+            <div className="text-xs text-muted-foreground">{profile.phone ?? 'No phone'}</div>
+            <div className="text-xs text-muted-foreground">{profile.email ?? 'No email'}</div>
           </div>
         </div>
-        {profile.tags.length > 0 && (
-          <div className="mt-3 flex flex-wrap gap-1">
-            {profile.tags.map((tag) => (
-              <Badge key={tag} variant="default" className="text-[10px] bg-emerald-100 text-emerald-800 border-emerald-200 dark:bg-emerald-950/80 dark:border-emerald-500/30 dark:text-emerald-300">
-                {tag}
-              </Badge>
-            ))}
-          </div>
-        )}
+        <div className="mt-3 flex flex-wrap gap-1">
+          {profile.tags.map((tag) => (
+            <Badge key={tag} variant="secondary">
+              {tag}
+            </Badge>
+          ))}
+        </div>
       </div>
 
-      <ScrollArea className="flex-1 p-4 space-y-5 bg-muted/20">
-        {/* Open Tickets */}
+      <ScrollArea className="flex-1 p-4">
         <section>
-          <div className="flex items-center justify-between">
-            <h3 className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
-              Active Tickets ({openTickets.length})
-            </h3>
-          </div>
+          <h3 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+            Open tickets ({openTickets.length})
+          </h3>
           {openTickets.length === 0 ? (
-            <p className="mt-2 text-xs text-muted-foreground italic">No active tickets</p>
+            <p className="mt-2 text-sm text-muted-foreground">No open tickets</p>
           ) : (
-            <div className="mt-2 space-y-2">
-              {openTickets.slice(0, 5).map((t) => (
-                <div key={t.id} className="rounded-lg border border-border bg-card p-2.5 text-xs hover:border-emerald-500/40 transition shadow-xs">
-                  <div className="font-mono text-[11px] font-semibold text-emerald-600 dark:text-emerald-400">#{t.ticketNumber}</div>
-                  <div className="truncate font-medium text-foreground mt-0.5">{t.title}</div>
-                  <div className="mt-1.5 flex items-center justify-between">
-                    <Badge variant="warning">{t.status}</Badge>
-                    <span className="text-[10px] text-muted-foreground font-mono">{formatRelativeTime(t.createdAt)}</span>
-                  </div>
-                </div>
-              ))}
-            </div>
+            openTickets.slice(0, 5).map((t) => (
+              <div key={t.id} className="mt-2 rounded-lg border border-border p-2 text-sm">
+                <div className="font-medium">#{t.ticketNumber}</div>
+                <div className="truncate text-muted-foreground">{t.title}</div>
+                <Badge variant="warning" className="mt-1">
+                  {t.status}
+                </Badge>
+              </div>
+            ))
           )}
         </section>
 
-        <Separator className="bg-border" />
+        <Separator className="my-4" />
 
-        {/* Previous Tickets */}
         <section>
-          <h3 className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
-            Resolved History ({previousTickets.length})
+          <h3 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+            Previous tickets ({previousTickets.length})
           </h3>
           {previousTickets.length === 0 ? (
-            <p className="mt-2 text-xs text-muted-foreground italic">No resolved history</p>
+            <p className="mt-2 text-sm text-muted-foreground">No previous tickets</p>
           ) : (
-            <div className="mt-2 space-y-2">
-              {previousTickets.slice(0, 5).map((t) => (
-                <div key={t.id} className="rounded-lg border border-border bg-card/60 p-2 text-xs text-muted-foreground">
-                  <span className="font-mono text-emerald-600 dark:text-emerald-400 font-semibold">#{t.ticketNumber}</span>
-                  <span className="ml-2 truncate text-foreground/80">{t.title}</span>
-                </div>
-              ))}
-            </div>
+            previousTickets.slice(0, 5).map((t) => (
+              <div key={t.id} className="mt-2 rounded-lg border border-border p-2 text-sm">
+                <div className="font-medium">#{t.ticketNumber}</div>
+                <div className="truncate text-muted-foreground">{t.title}</div>
+              </div>
+            ))
           )}
         </section>
 
-        <Separator className="bg-border" />
+        <Separator className="my-4" />
 
-        {/* Conversations */}
         <section>
-          <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
-            <MessageSquare className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
-            <span>Conversations ({stats.conversationCount})</span>
-          </div>
+          <h3 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+            Conversations ({stats.conversationCount})
+          </h3>
           {conversations.length === 0 ? (
-            <p className="mt-2 text-xs text-muted-foreground italic">No conversations logged</p>
+            <p className="mt-2 text-sm text-muted-foreground">No conversations yet</p>
           ) : (
-            <div className="mt-2 space-y-2">
-              {conversations.slice(0, 5).map((c) => (
-                <div key={c.id} className="rounded-lg border border-border bg-card p-2.5 text-xs shadow-xs">
-                  <div className="flex items-center justify-between">
-                    <span className="font-semibold text-emerald-700 dark:text-emerald-300">{channelLabel(c.channel)}</span>
-                    <span className="font-mono text-[10px] text-muted-foreground">#{c.ticketNumber}</span>
-                  </div>
-                  {c.lastMessage && (
-                    <div className="mt-1 truncate text-muted-foreground text-[11px]">{c.lastMessage.content}</div>
-                  )}
-                </div>
-              ))}
-            </div>
+            conversations.slice(0, 5).map((c) => (
+              <div key={c.id} className="mt-2 rounded-lg border border-border p-2 text-sm">
+                <div className="font-medium">{channelLabel(c.channel)}</div>
+                <div className="text-xs text-muted-foreground">#{c.ticketNumber}</div>
+                {c.lastMessage && (
+                  <div className="mt-1 truncate text-muted-foreground">{c.lastMessage.content}</div>
+                )}
+              </div>
+            ))
           )}
         </section>
 
-        <Separator className="bg-border" />
+        <Separator className="my-4" />
 
-        {/* Attachments */}
         <section>
-          <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
-            <Paperclip className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
-            <span>Attachments ({assets.length})</span>
-          </div>
-          {assets.length === 0 ? (
-            <p className="mt-2 text-xs text-muted-foreground italic">No attachments</p>
+          <h3 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+            Activity
+          </h3>
+          {activity.length === 0 ? (
+            <p className="mt-2 text-sm text-muted-foreground">No activity yet</p>
           ) : (
-            <div className="mt-2 space-y-1.5">
-              {assets.slice(0, 5).map((a) => (
-                <div key={a.id} className="flex items-center gap-2 rounded-md border border-border bg-card p-2 text-xs text-foreground hover:text-emerald-600 dark:hover:text-emerald-300 transition">
-                  <span className="text-sm">{attachmentIcon(a.mimeType)}</span>
-                  <span className="truncate flex-1">{a.fileName}</span>
+            activity.slice(0, 8).map((item) => (
+              <div key={item.id} className="mt-2 text-sm">
+                <div className="font-medium">{item.title}</div>
+                {item.description && (
+                  <div className="truncate text-muted-foreground">{item.description}</div>
+                )}
+                <div className="text-[10px] text-muted-foreground">
+                  {formatRelativeTime(item.occurredAt)}
                 </div>
-              ))}
-            </div>
+              </div>
+            ))
+          )}
+        </section>
+
+        <Separator className="my-4" />
+
+        <section>
+          <h3 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+            Attachments ({assets.length})
+          </h3>
+          {assets.length === 0 ? (
+            <p className="mt-2 text-sm text-muted-foreground">No attachments</p>
+          ) : (
+            assets.slice(0, 5).map((a) => (
+              <div key={a.id} className="mt-2 text-sm">
+                {attachmentIcon(a.mimeType)} {a.fileName}
+              </div>
+            ))
+          )}
+        </section>
+
+        <Separator className="my-4" />
+
+        <section>
+          <h3 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+            Notes ({notes.length})
+          </h3>
+          {notes.length === 0 ? (
+            <p className="mt-2 text-sm text-muted-foreground">No notes yet</p>
+          ) : (
+            notes.slice(0, 3).map((note) => (
+              <div key={note.id} className="mt-2 rounded-lg bg-amber-50 p-2 text-sm text-amber-950">
+                {note.content}
+              </div>
+            ))
           )}
         </section>
       </ScrollArea>

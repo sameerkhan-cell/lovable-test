@@ -12,8 +12,6 @@ import {
   UserCog,
   Users,
   Workflow,
-  Sparkles,
-  LifeBuoy,
 } from 'lucide-react';
 import { usePermissions } from '@/features/auth/hooks';
 import { useFeatureFlags } from '@/lib/features/FeatureFlagsProvider';
@@ -37,7 +35,7 @@ const navItems: NavItem[] = [
   { to: '/users', label: 'Employees', icon: UserCog, permission: 'users:read' },
   { to: '/reports', label: 'Reports', icon: BarChart3, permission: 'analytics:read' },
   { to: '/audit-logs', label: 'Activity Logs', icon: ScrollText, permission: 'reports:read' },
-  { to: '/knowledge', label: 'Knowledge Base', icon: BookOpen, permission: 'knowledge:read' },
+  { to: '/knowledge', label: 'Knowledge', icon: BookOpen, permission: 'knowledge:read' },
   { to: '/automation', label: 'Automation', icon: Workflow, permission: 'workflows:read' },
   { to: '/settings/whatsapp', label: 'Settings', icon: Settings },
 ];
@@ -61,50 +59,27 @@ export function Sidebar() {
   const { sidebarCollapsed, toggleSidebar } = useLayoutPreferences();
 
   const canAccessSettings = SETTINGS_PERMISSIONS.some((code) => hasPermission(code));
-  const workspaceLabel = isAdmin ? 'Admin Console' : isAgent ? 'Agent Portal' : 'User Portal';
+  const workspaceLabel = isAdmin ? 'Admin' : isAgent ? 'Agent' : 'User';
 
   return (
     <aside
       className={cn(
-        'relative flex shrink-0 flex-col border-r border-border bg-card transition-all duration-300 z-20',
-        sidebarCollapsed ? 'w-16' : 'w-60',
+        'flex shrink-0 flex-col border-r border-border bg-card transition-all',
+        sidebarCollapsed ? 'w-14' : 'w-56',
       )}
     >
-      {/* Brand Header */}
-      <div className="flex h-16 items-center justify-between border-b border-border px-3">
+      <div className="flex items-center justify-between border-b border-border px-2 py-4">
         {!sidebarCollapsed && (
-          <div className="flex items-center gap-2.5 px-1 overflow-hidden">
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-500 to-teal-700 text-white font-bold shadow-md shadow-emerald-950/20">
-              <Sparkles className="h-5 w-5 fill-current" />
-            </div>
-            <div className="min-w-0">
-              <div className="truncate text-sm font-extrabold tracking-tight text-foreground flex items-center gap-1.5">
-                Ticket Desk
-              </div>
-              <p className="truncate text-[10px] font-semibold text-emerald-600 dark:text-emerald-400 tracking-wide uppercase">
-                {workspaceLabel}
-              </p>
-            </div>
+          <div className="px-2">
+            <div className="text-lg font-bold tracking-tight text-primary">Ticket System</div>
+            <p className="text-xs text-muted-foreground">{workspaceLabel}</p>
           </div>
         )}
-        {sidebarCollapsed && (
-          <div className="mx-auto flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-500 to-teal-700 text-white font-bold">
-            <Sparkles className="h-5 w-5 fill-current" />
-          </div>
-        )}
-        <Button
-          variant="ghost"
-          size="icon"
-          onClick={toggleSidebar}
-          title="Toggle Sidebar"
-          className="h-7 w-7 text-muted-foreground hover:text-foreground"
-        >
+        <Button variant="ghost" size="icon" onClick={toggleSidebar} title="Toggle menu">
           {sidebarCollapsed ? <ChevronRight className="h-4 w-4" /> : <ChevronLeft className="h-4 w-4" />}
         </Button>
       </div>
-
-      {/* Navigation */}
-      <nav className="flex flex-1 flex-col gap-1 p-2 overflow-y-auto">
+      <nav className="flex flex-1 flex-col gap-1 p-2">
         {navItems.map((item) => {
           const Icon = item.icon;
           if (item.to.startsWith('/settings') && !canAccessSettings) return null;
@@ -118,39 +93,25 @@ export function Sidebar() {
               title={item.label}
               className={({ isActive }) =>
                 cn(
-                  'relative flex items-center gap-3 rounded-lg px-3 py-2.5 text-xs font-medium transition-all duration-150 group',
+                  'flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors',
                   sidebarCollapsed && 'justify-center px-2',
                   isActive
-                    ? 'bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-500/10 dark:text-emerald-300 dark:border-emerald-500/20 font-semibold shadow-xs'
+                    ? 'bg-accent text-primary'
                     : 'text-muted-foreground hover:bg-muted hover:text-foreground',
                 )
               }
             >
-              {({ isActive }) => (
-                <>
-                  {isActive && (
-                    <span className="absolute left-0 top-2 bottom-2 w-1 rounded-r-full bg-emerald-600 dark:bg-emerald-400 shadow-sm" />
-                  )}
-                  <Icon className={cn('h-4 w-4 shrink-0 transition-transform group-hover:scale-110', isActive ? 'text-emerald-600 dark:text-emerald-400' : 'text-muted-foreground group-hover:text-foreground')} />
-                  {!sidebarCollapsed && (
-                    <span className="truncate">{item.label}</span>
-                  )}
-                </>
-              )}
+              <Icon className="h-4 w-4 shrink-0" />
+              {!sidebarCollapsed && item.label}
             </NavLink>
           );
         })}
       </nav>
-
-      {/* Footer Support section */}
-      {!sidebarCollapsed && (
-        <div className="border-t border-border p-3 text-[11px] text-muted-foreground bg-muted/40">
-          <div className="flex items-center gap-2">
-            <LifeBuoy className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
-            <a href="/help" className="hover:text-emerald-600 dark:hover:text-emerald-300 transition">Help Center</a>
-            <span className="opacity-40">•</span>
-            <a href="/chat" className="hover:text-emerald-600 dark:hover:text-emerald-300 transition">Live Chat</a>
-          </div>
+      {!sidebarCollapsed && features.webChatWidgets && (
+        <div className="border-t border-border p-3 text-xs text-muted-foreground">
+          <a href="/help" className="hover:text-primary">Help Center</a>
+          {' · '}
+          <a href="/chat" className="hover:text-primary">Live Chat</a>
         </div>
       )}
     </aside>

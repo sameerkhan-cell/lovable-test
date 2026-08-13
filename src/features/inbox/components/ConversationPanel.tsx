@@ -8,7 +8,7 @@ import { useFeatureFlags } from '@/lib/features/FeatureFlagsProvider';
 import { useSocket } from '@/lib/socket/SocketProvider';
 import { ScrollArea, Separator } from '@/components/ui/scroll-area';
 import { EmptyState, ErrorState, PanelLoading } from '@/components/feedback/states';
-import { Inbox, AlertCircle } from 'lucide-react';
+import { Inbox } from 'lucide-react';
 import { MessageComposer } from '@/features/conversations/components/MessageComposer';
 import { MessageList } from '@/features/conversations/components/MessageList';
 import { TicketTimeline } from '@/features/tickets/components/TicketTimeline';
@@ -51,14 +51,14 @@ export function ConversationPanel({
     return (
       <EmptyState
         icon={Inbox}
-        title="Select a ticket from inbox"
-        description="Choose a support ticket to view conversation, customer profile, and action details."
+        title="Select a ticket"
+        description="Choose a ticket from the inbox or create a new one."
       />
     );
   }
 
   if (isLoading) {
-    return <PanelLoading label="Loading ticket details..." />;
+    return <PanelLoading label="Loading ticket..." />;
   }
 
   if (isError || !ticket) {
@@ -94,27 +94,25 @@ export function ConversationPanel({
       />
 
       {!whatsappConnected && (
-        <div className="flex items-center gap-2 border-b border-amber-300 bg-amber-50 px-4 py-2 text-xs text-amber-900 dark:border-amber-500/30 dark:bg-amber-950/40 dark:text-amber-300">
-          <AlertCircle className="h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400" />
-          <span>
-            <strong>Customer WhatsApp messages</strong> require active account connection.{' '}
-            <Link to="/settings/whatsapp" className="font-semibold underline hover:text-emerald-600 dark:hover:text-white">
-              Connect in Settings
-            </Link>
-          </span>
+        <div className="border-b border-amber-200 bg-amber-50 px-4 py-2 text-xs text-amber-900">
+          <strong>Customer WhatsApp messages</strong> need your account connected.{' '}
+          <Link to="/settings/whatsapp" className="font-medium underline">
+            Connect in Settings
+          </Link>
+          . Internal notes work without WhatsApp.
         </div>
       )}
 
       <div className="grid min-h-0 flex-1 grid-rows-[1fr_auto]">
-        <ScrollArea className="p-4 space-y-4">
+        <ScrollArea className="p-4">
           {customerLoading ? (
-            <PanelLoading label="Loading message history..." />
+            <PanelLoading label="Loading conversation..." />
           ) : (
             <div className="space-y-3">
               {messagesError ? (
                 <ErrorState
                   title="Could not load messages"
-                  description="Please check connection and retry."
+                  description="Please try again."
                   onRetry={() => refetchMessages()}
                 />
               ) : (
@@ -123,16 +121,16 @@ export function ConversationPanel({
             </div>
           )}
 
-          <Separator className="bg-border my-4" />
-          <h3 className="mb-2 text-xs font-bold uppercase tracking-wider text-muted-foreground">Internal Notes & Team Comments</h3>
-          <div className="min-h-[280px] rounded-xl border border-border bg-card overflow-hidden shadow-xs">
+          <Separator className="my-4" />
+          <h3 className="mb-2 text-sm font-semibold">Internal notes & comments</h3>
+          <div className="min-h-[280px] rounded-lg border border-border">
             <TicketNotesPanel ticketId={ticketId} />
           </div>
 
-          <Separator className="bg-border my-4" />
-          <h3 className="mb-2 text-xs font-bold uppercase tracking-wider text-muted-foreground">Activity Timeline</h3>
+          <Separator className="my-4" />
+          <h3 className="mb-2 text-sm font-semibold">Activity</h3>
           {timelineLoading ? (
-            <PanelLoading label="Loading timeline events..." />
+            <PanelLoading label="Loading timeline..." />
           ) : (
             <TicketTimeline items={timeline ?? []} />
           )}

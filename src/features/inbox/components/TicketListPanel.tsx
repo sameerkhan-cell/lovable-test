@@ -4,7 +4,7 @@ import { Input } from '@/components/ui/input';
 import { ScrollArea, Skeleton } from '@/components/ui/scroll-area';
 import { EmptyState, ErrorState } from '@/components/feedback/states';
 import { cn, formatRelativeTime } from '@/lib/utils/cn';
-import { Search, Inbox, Plus, PanelLeftClose, PanelLeftOpen, MessageCircle, Mail, Globe, Cpu } from 'lucide-react';
+import { Search, Inbox, Plus, PanelLeftClose, PanelLeftOpen } from 'lucide-react';
 import { useLayoutPreferences } from '@/lib/layout/LayoutPreferencesProvider';
 import { Button } from '@/components/ui/button';
 
@@ -24,22 +24,9 @@ function statusVariant(status: string) {
 }
 
 function priorityVariant(priority: string) {
-  if (priority === 'URGENT' || priority === 'HIGH') return 'danger' as const;
-  if (priority === 'MEDIUM') return 'warning' as const;
+  if (priority === 'URGENT') return 'danger' as const;
+  if (priority === 'HIGH') return 'warning' as const;
   return 'secondary' as const;
-}
-
-function SourceIcon({ source }: { source?: string }) {
-  switch (source?.toUpperCase()) {
-    case 'WHATSAPP':
-      return <MessageCircle className="h-3 w-3 text-emerald-600 dark:text-emerald-400" />;
-    case 'EMAIL':
-      return <Mail className="h-3 w-3 text-amber-600 dark:text-amber-400" />;
-    case 'WEBCHAT':
-      return <Globe className="h-3 w-3 text-teal-600 dark:text-teal-400" />;
-    default:
-      return <Cpu className="h-3 w-3 text-muted-foreground" />;
-  }
 }
 
 export function TicketListPanel({
@@ -73,8 +60,8 @@ export function TicketListPanel({
 
   if (collapsed) {
     return (
-      <div className="flex h-full w-12 shrink-0 flex-col items-center border-r border-border bg-card py-3">
-        <Button variant="ghost" size="icon" onClick={toggleTicketList} title="Expand inbox list" className="text-muted-foreground hover:text-foreground">
+      <div className="flex h-full w-10 shrink-0 flex-col items-center border-r border-border bg-card py-2">
+        <Button variant="ghost" size="icon" onClick={toggleTicketList} title="Expand inbox">
           <PanelLeftOpen className="h-4 w-4" />
         </Button>
       </div>
@@ -82,41 +69,31 @@ export function TicketListPanel({
   }
 
   return (
-    <div className="flex h-full w-80 shrink-0 flex-col border-r border-border bg-card/60 backdrop-blur-xs transition-colors">
-      {/* Top Header */}
-      <div className="border-b border-border p-3.5 space-y-3 bg-card">
+    <div className="flex h-full w-80 shrink-0 flex-col border-r border-border bg-card">
+      <div className="border-b border-border p-3">
         <div className="flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2">
-            <h2 className="text-sm font-bold tracking-tight text-foreground">Inbox</h2>
-            <span className="rounded-full bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-500/30 px-2 py-0.5 font-mono text-[10px] font-semibold">
-              {tickets.length}
-            </span>
-          </div>
-          <div className="flex items-center gap-1.5">
+          <h2 className="text-sm font-semibold">Inbox</h2>
+          <div className="flex items-center gap-1">
             {onCreateClick && (
-              <Button size="sm" onClick={onCreateClick} className="h-7 text-xs gap-1.5 font-semibold">
-                <Plus className="h-3.5 w-3.5" /> New
+              <Button size="sm" onClick={onCreateClick}>
+                <Plus className="h-4 w-4" /> New
               </Button>
             )}
-            <Button variant="ghost" size="icon" onClick={toggleTicketList} title="Collapse inbox list" className="h-7 w-7 text-muted-foreground hover:text-foreground">
+            <Button variant="ghost" size="icon" onClick={toggleTicketList} title="Collapse inbox">
               <PanelLeftClose className="h-4 w-4" />
             </Button>
           </div>
         </div>
-
-        {/* Search */}
-        <div className="relative">
-          <Search className="pointer-events-none absolute left-3 top-2.5 h-3.5 w-3.5 text-muted-foreground" />
+        <div className="relative mt-2">
+          <Search className="pointer-events-none absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
           <Input
             value={search}
             onChange={(e) => onSearchChange(e.target.value)}
-            placeholder="Search tickets by ID, name..."
-            className="pl-8 h-8 text-xs bg-background border-border placeholder:text-muted-foreground focus:border-emerald-500/50"
+            placeholder="Search tickets..."
+            className="pl-8"
           />
         </div>
-
-        {/* Filter Pills */}
-        <div className="flex flex-wrap gap-1">
+        <div className="mt-2 flex flex-wrap gap-1">
           {filters.map((item) => (
             <button
               key={item.id}
@@ -124,31 +101,34 @@ export function TicketListPanel({
               title={item.hint}
               onClick={() => onFilterChange(item.id)}
               className={cn(
-                'rounded-md px-2 py-1 text-[11px] font-medium transition-all duration-150',
+                'rounded-md px-2 py-1 text-xs transition',
                 filter === item.id
-                  ? 'bg-emerald-600 text-white dark:bg-emerald-500/20 dark:text-emerald-300 border border-emerald-600 dark:border-emerald-500/40 font-semibold shadow-xs'
-                  : 'bg-muted/80 text-muted-foreground border border-border hover:bg-muted hover:text-foreground',
+                  ? 'bg-primary text-primary-foreground'
+                  : 'bg-muted text-muted-foreground hover:text-foreground',
               )}
             >
               {item.label}
             </button>
           ))}
         </div>
+        {filter !== 'team' && (
+          <p className="mt-2 text-[10px] text-muted-foreground">
+            Filtered view — select <strong>All tickets</strong> to see every team ticket.
+          </p>
+        )}
       </div>
-
-      {/* Ticket List Items */}
-      <ScrollArea className="flex-1 bg-muted/20">
+      <ScrollArea className="flex-1">
         {isLoading && (
           <div className="space-y-2 p-3">
-            <Skeleton className="h-20 w-full rounded-lg bg-muted" />
-            <Skeleton className="h-20 w-full rounded-lg bg-muted" />
-            <Skeleton className="h-20 w-full rounded-lg bg-muted" />
+            <Skeleton className="h-16 w-full" />
+            <Skeleton className="h-16 w-full" />
+            <Skeleton className="h-16 w-full" />
           </div>
         )}
         {isError && !isLoading && (
           <ErrorState
-            title="Unable to load tickets"
-            description="Please check your connection and retry."
+            title="Unable to load inbox"
+            description="Check your connection and try again."
             onRetry={onRetry}
           />
         )}
@@ -156,48 +136,36 @@ export function TicketListPanel({
           <EmptyState
             icon={Inbox}
             title="No tickets found"
-            description="No tickets match your filter criteria."
+            description="Try a different filter or wait for new customer messages."
           />
         )}
         <div className="divide-y divide-border">
-          {tickets.map((ticket) => {
-            const isSelected = selectedId === ticket.id;
-            return (
-              <button
-                key={ticket.id}
-                type="button"
-                onClick={() => onSelect(ticket.id)}
-                className={cn(
-                  'relative w-full px-3.5 py-3 text-left transition-all duration-150 group',
-                  isSelected
-                    ? 'bg-emerald-50/90 dark:bg-emerald-950/30 border-l-4 border-l-emerald-600 dark:border-l-emerald-400 text-foreground font-medium shadow-xs'
-                    : 'hover:bg-muted/60 text-foreground/90',
-                )}
-              >
-                <div className="flex items-start justify-between gap-2">
-                  <div className="min-w-0 flex-1">
-                    <div className="flex items-center gap-1.5 font-mono text-[11px] font-semibold text-emerald-700 dark:text-emerald-400">
-                      <SourceIcon source={ticket.source} />
-                      <span>#{ticket.ticketNumber}</span>
-                    </div>
-                    <div className="mt-0.5 truncate text-xs font-semibold text-foreground group-hover:text-emerald-700 dark:group-hover:text-emerald-300 transition">
-                      {ticket.title}
-                    </div>
-                  </div>
-                  <span className="shrink-0 font-mono text-[10px] text-muted-foreground">
-                    {formatRelativeTime(ticket.updatedAt)}
-                  </span>
+          {tickets.map((ticket) => (
+            <button
+              key={ticket.id}
+              type="button"
+              onClick={() => onSelect(ticket.id)}
+              className={cn(
+                'w-full px-3 py-3 text-left transition hover:bg-muted/60',
+                selectedId === ticket.id && 'bg-accent',
+              )}
+            >
+              <div className="flex items-start justify-between gap-2">
+                <div className="min-w-0">
+                  <div className="text-xs font-medium text-primary">#{ticket.ticketNumber}</div>
+                  <div className="truncate text-sm font-medium">{ticket.title}</div>
                 </div>
-                <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
-                  <Badge variant={statusVariant(ticket.status)}>{ticket.status}</Badge>
-                  <Badge variant={priorityVariant(ticket.priority)}>{ticket.priority}</Badge>
-                  <span className="text-[10px] font-medium text-muted-foreground uppercase tracking-wider ml-auto">
-                    {ticket.source}
-                  </span>
-                </div>
-              </button>
-            );
-          })}
+                <span className="shrink-0 text-[10px] text-muted-foreground">
+                  {formatRelativeTime(ticket.updatedAt)}
+                </span>
+              </div>
+              <div className="mt-2 flex flex-wrap gap-1">
+                <Badge variant={statusVariant(ticket.status)}>{ticket.status}</Badge>
+                <Badge variant={priorityVariant(ticket.priority)}>{ticket.priority}</Badge>
+                <Badge variant="secondary">{ticket.source}</Badge>
+              </div>
+            </button>
+          ))}
         </div>
       </ScrollArea>
     </div>
