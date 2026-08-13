@@ -9,6 +9,10 @@ const FRIENDLY_MESSAGES: Record<string, { title: string; description: string }> 
     title: 'Session expired',
     description: 'Please sign in again.',
   },
+  RATE_LIMIT_EXCEEDED: {
+    title: 'Too many attempts',
+    description: 'Please wait a moment before trying again.',
+  },
   CONVERSATION_NOT_FOUND: {
     title: 'Conversation unavailable',
     description: 'This conversation could not be loaded.',
@@ -27,6 +31,13 @@ export function getFriendlyApiError(error: unknown): { title: string; descriptio
   if (error instanceof ApiError) {
     const mapped = error.code ? FRIENDLY_MESSAGES[error.code] : undefined;
     if (mapped) return mapped;
+
+    if (error.status === 429) {
+      return {
+        title: 'Too many attempts',
+        description: 'Please wait a few seconds before trying again.',
+      };
+    }
 
     if (error.status === 0 || error.message.includes('fetch')) {
       return {
