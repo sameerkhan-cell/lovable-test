@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import {
-  useTicket,
   useTicketTimeline,
   useAddComment,
   useAddInternalNote,
@@ -62,7 +61,6 @@ function NoteBubble({
 }
 
 export function TicketNotesPanel({ ticketId }: { ticketId: string }) {
-  const { data: ticket } = useTicket(ticketId);
   const { data: timeline = [] } = useTicketTimeline(ticketId);
   const { data: usersData } = useUsers();
   const addComment = useAddComment(ticketId);
@@ -109,22 +107,6 @@ export function TicketNotesPanel({ ticketId }: { ticketId: string }) {
 
   return (
     <div className="flex h-full min-h-0 flex-col">
-      {ticket?.createdBy && (
-        <div className="border-b border-border bg-muted/30 px-4 py-2 text-xs text-muted-foreground">
-          Created by{' '}
-          <span className="font-medium text-foreground">
-            {getDisplayName(
-              ticket.createdBy.firstName,
-              ticket.createdBy.lastName,
-              ticket.createdBy.email,
-            )}
-          </span>
-          {' · '}
-          {formatRelativeTime(ticket.createdAt)}
-          <span className="ml-1">· {formatDateTime(ticket.createdAt)}</span>
-        </div>
-      )}
-
       <ScrollArea className="flex-1">
         <div className="space-y-6 p-4">
           <section>
