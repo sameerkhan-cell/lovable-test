@@ -8,7 +8,7 @@ import { useFeatureFlags } from '@/lib/features/FeatureFlagsProvider';
 import { useSocket } from '@/lib/socket/SocketProvider';
 import { ScrollArea, Separator } from '@/components/ui/scroll-area';
 import { EmptyState, ErrorState, PanelLoading } from '@/components/feedback/states';
-import { Inbox } from 'lucide-react';
+import { Inbox, AlertCircle } from 'lucide-react';
 import { MessageComposer } from '@/features/conversations/components/MessageComposer';
 import { MessageList } from '@/features/conversations/components/MessageList';
 import { TicketTimeline } from '@/features/tickets/components/TicketTimeline';
@@ -51,14 +51,14 @@ export function ConversationPanel({
     return (
       <EmptyState
         icon={Inbox}
-        title="Select a ticket"
-        description="Choose a ticket from the inbox or create a new one."
+        title="Select a ticket from inbox"
+        description="Choose a support ticket to view conversation, customer profile, and action details."
       />
     );
   }
 
   if (isLoading) {
-    return <PanelLoading label="Loading ticket..." />;
+    return <PanelLoading label="Loading ticket details..." />;
   }
 
   if (isError || !ticket) {
@@ -78,7 +78,7 @@ export function ConversationPanel({
 
   if (!showClientChat) {
     return (
-      <div className="flex h-full min-w-0 flex-1 flex-col bg-background">
+      <div className="flex h-full min-w-0 flex-1 flex-col bg-slate-950/40">
         <TicketHeader ticketId={ticketId} onDeleted={onTicketDeleted} />
         <TicketNotesPanel ticketId={ticketId} />
       </div>
@@ -86,7 +86,7 @@ export function ConversationPanel({
   }
 
   return (
-    <div className="flex h-full min-w-0 flex-1 flex-col bg-background">
+    <div className="flex h-full min-w-0 flex-1 flex-col bg-slate-950/40">
       <TicketHeader
         ticketId={ticketId}
         conversationChannel={conversation?.channel}
@@ -94,25 +94,27 @@ export function ConversationPanel({
       />
 
       {!whatsappConnected && (
-        <div className="border-b border-amber-200 bg-amber-50 px-4 py-2 text-xs text-amber-900">
-          <strong>Customer WhatsApp messages</strong> need your account connected.{' '}
-          <Link to="/settings/whatsapp" className="font-medium underline">
-            Connect in Settings
-          </Link>
-          . Internal notes work without WhatsApp.
+        <div className="flex items-center gap-2 border-b border-amber-500/30 bg-amber-950/40 px-4 py-2 text-xs text-amber-300">
+          <AlertCircle className="h-4 w-4 shrink-0 text-amber-400" />
+          <span>
+            <strong>Customer WhatsApp messages</strong> require active account connection.{' '}
+            <Link to="/settings/whatsapp" className="font-semibold underline hover:text-white">
+              Connect in Settings
+            </Link>
+          </span>
         </div>
       )}
 
       <div className="grid min-h-0 flex-1 grid-rows-[1fr_auto]">
-        <ScrollArea className="p-4">
+        <ScrollArea className="p-4 space-y-4">
           {customerLoading ? (
-            <PanelLoading label="Loading conversation..." />
+            <PanelLoading label="Loading message history..." />
           ) : (
             <div className="space-y-3">
               {messagesError ? (
                 <ErrorState
                   title="Could not load messages"
-                  description="Please try again."
+                  description="Please check connection and retry."
                   onRetry={() => refetchMessages()}
                 />
               ) : (
@@ -121,22 +123,22 @@ export function ConversationPanel({
             </div>
           )}
 
-          <Separator className="my-4" />
-          <h3 className="mb-2 text-sm font-semibold">Internal notes & comments</h3>
-          <div className="min-h-[280px] rounded-lg border border-border">
+          <Separator className="bg-slate-800/80 my-4" />
+          <h3 className="mb-2 text-xs font-bold uppercase tracking-wider text-slate-300">Internal Notes & Team Comments</h3>
+          <div className="min-h-[280px] rounded-xl border border-slate-800/80 bg-slate-900/60 overflow-hidden shadow-xs">
             <TicketNotesPanel ticketId={ticketId} />
           </div>
 
-          <Separator className="my-4" />
-          <h3 className="mb-2 text-sm font-semibold">Activity</h3>
+          <Separator className="bg-slate-800/80 my-4" />
+          <h3 className="mb-2 text-xs font-bold uppercase tracking-wider text-slate-300">Activity Timeline</h3>
           {timelineLoading ? (
-            <PanelLoading label="Loading timeline..." />
+            <PanelLoading label="Loading timeline events..." />
           ) : (
             <TicketTimeline items={timeline ?? []} />
           )}
         </ScrollArea>
 
-        <div className="border-t border-border bg-card p-4">
+        <div className="border-t border-slate-800/80 bg-slate-950/80 p-4">
           <MessageComposer
             canSendCustomer={whatsappConnected}
             isSending={sendMessage.isPending}

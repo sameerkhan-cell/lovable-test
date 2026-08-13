@@ -17,7 +17,7 @@ export function Avatar({
   return (
     <div
       className={cn(
-        'flex h-9 w-9 items-center justify-center rounded-full bg-primary/10 text-xs font-semibold text-primary',
+        'flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-emerald-500/20 to-teal-900/40 border border-emerald-500/30 text-xs font-bold text-emerald-300 shadow-inner',
         className,
       )}
     >
@@ -30,10 +30,12 @@ export function UserAvatar({
   firstName,
   lastName,
   email,
+  className,
 }: {
   firstName?: string | null;
   lastName?: string | null;
   email?: string;
+  className?: string;
 }) {
-  return <Avatar name={getDisplayName(firstName, lastName, email)} />;
+  return <Avatar name={getDisplayName(firstName, lastName, email)} className={className} />;
 }

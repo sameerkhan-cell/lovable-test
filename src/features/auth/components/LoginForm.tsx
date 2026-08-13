@@ -5,7 +5,7 @@ import { useLogin } from '../hooks';
 import { getFriendlyApiError } from '@/lib/api/errors';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Sparkles, Shield, KeyRound, Building2 } from 'lucide-react';
 
 const loginSchema = z.object({
   identifier: z.string().min(1, 'Email or phone required'),
@@ -30,69 +30,81 @@ export function LoginForm() {
   });
 
   return (
-    <Card className="w-full max-w-md shadow-lg">
-      <CardHeader>
-        <CardTitle>Sign in</CardTitle>
-        <p className="text-sm text-muted-foreground">
-          Admin, employee, ya customer — sab ek hi login se. Email/phone + password use karein.
+    <div className="w-full max-w-md space-y-6 rounded-2xl border border-slate-800 bg-slate-900/90 p-8 shadow-2xl shadow-black/80 backdrop-blur-md">
+      {/* Brand Header */}
+      <div className="space-y-2 text-center">
+        <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-emerald-400 to-teal-700 text-slate-950 shadow-lg shadow-emerald-950/60">
+          <Sparkles className="h-6 w-6 fill-slate-950" />
+        </div>
+        <h1 className="text-xl font-extrabold tracking-tight text-white">Ticket System Console</h1>
+        <p className="text-xs text-slate-400">
+          Enter credentials to access agent inbox & workspace.
         </p>
-      </CardHeader>
-      <CardContent>
-        <form
-          className="space-y-4"
-          onSubmit={handleSubmit((values) => login.mutate(values))}
-        >
-          <div className="space-y-2">
-            <label className="text-sm font-medium" htmlFor="identifier">
-              Email or mobile
-            </label>
-            <Input id="identifier" autoComplete="username" {...register('identifier')} />
-            {errors.identifier && (
-              <p className="text-xs text-destructive">{errors.identifier.message}</p>
-            )}
-          </div>
-          <div className="space-y-2">
-            <label className="text-sm font-medium" htmlFor="password">
-              Password
-            </label>
-            <Input
-              id="password"
-              type="password"
-              autoComplete="current-password"
-              {...register('password')}
-            />
-            <p className="text-xs text-muted-foreground">
-              Customers: 4-digit PIN. Employees/Admin: apna account password.
-            </p>
-            {errors.password && (
-              <p className="text-xs text-destructive">{errors.password.message}</p>
-            )}
-          </div>
-          <div className="space-y-2">
-            <label className="text-sm font-medium" htmlFor="organizationSlug">
-              Organization
-            </label>
-            <Input id="organizationSlug" {...register('organizationSlug')} />
-            {errors.organizationSlug && (
-              <p className="text-xs text-destructive">{errors.organizationSlug.message}</p>
-            )}
-          </div>
-          {login.isError && (
-            <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">
-              {getFriendlyApiError(login.error).description}
-            </p>
+      </div>
+
+      <form
+        className="space-y-4"
+        onSubmit={handleSubmit((values) => login.mutate(values))}
+      >
+        <div className="space-y-1.5">
+          <label className="text-xs font-semibold text-slate-300 flex items-center gap-1.5" htmlFor="identifier">
+            <Shield className="h-3.5 w-3.5 text-emerald-400" />
+            Email or Mobile
+          </label>
+          <Input id="identifier" placeholder="e.g. ali@demo.local" autoComplete="username" {...register('identifier')} />
+          {errors.identifier && (
+            <p className="text-xs text-rose-400 font-medium">{errors.identifier.message}</p>
           )}
-          <Button type="submit" className="w-full" disabled={login.isPending}>
-            {login.isPending ? 'Signing in...' : 'Sign in'}
-          </Button>
-          <p className="text-center text-sm text-muted-foreground">
-            New company?{' '}
-            <a href="/register" className="text-primary hover:underline">
-              Register admin account
-            </a>
+        </div>
+
+        <div className="space-y-1.5">
+          <label className="text-xs font-semibold text-slate-300 flex items-center gap-1.5" htmlFor="password">
+            <KeyRound className="h-3.5 w-3.5 text-emerald-400" />
+            Password / PIN
+          </label>
+          <Input
+            id="password"
+            type="password"
+            placeholder="••••••••"
+            autoComplete="current-password"
+            {...register('password')}
+          />
+          <p className="text-[11px] text-slate-500">
+            Customers: 4-digit PIN. Staff: account password.
           </p>
-        </form>
-      </CardContent>
-    </Card>
+          {errors.password && (
+            <p className="text-xs text-rose-400 font-medium">{errors.password.message}</p>
+          )}
+        </div>
+
+        <div className="space-y-1.5">
+          <label className="text-xs font-semibold text-slate-300 flex items-center gap-1.5" htmlFor="organizationSlug">
+            <Building2 className="h-3.5 w-3.5 text-emerald-400" />
+            Organization
+          </label>
+          <Input id="organizationSlug" placeholder="demo-company" {...register('organizationSlug')} />
+          {errors.organizationSlug && (
+            <p className="text-xs text-rose-400 font-medium">{errors.organizationSlug.message}</p>
+          )}
+        </div>
+
+        {login.isError && (
+          <div className="rounded-xl border border-rose-500/30 bg-rose-950/40 p-3 text-xs text-rose-300">
+            {getFriendlyApiError(login.error).description}
+          </div>
+        )}
+
+        <Button type="submit" className="w-full h-10 text-sm font-bold shadow-md" disabled={login.isPending}>
+          {login.isPending ? 'Signing in...' : 'Sign in to Console'}
+        </Button>
+
+        <p className="text-center text-xs text-slate-400 pt-2">
+          New organization?{' '}
+          <a href="/register" className="font-semibold text-emerald-400 hover:text-emerald-300 hover:underline">
+            Register admin account
+          </a>
+        </p>
+      </form>
+    </div>
   );
 }

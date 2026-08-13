@@ -20,6 +20,7 @@ import { getDisplayName } from '@/lib/utils/cn';
 import { channelLabel, formatSlaRemaining } from '@/lib/utils/format';
 import type { TicketDetail } from '../types';
 import { PanelLoading } from '@/components/feedback/states';
+import { CheckCircle2, RotateCcw, Trash2, UserPlus } from 'lucide-react';
 
 const STATUSES = ['NEW', 'OPEN', 'IN_PROGRESS', 'WAITING_FOR_CUSTOMER', 'WAITING_INTERNAL', 'RESOLVED', 'CLOSED', 'REOPENED'] as const;
 const PRIORITIES = ['LOW', 'MEDIUM', 'HIGH', 'URGENT'] as const;
@@ -31,8 +32,8 @@ function statusVariant(status: string) {
 }
 
 function priorityVariant(priority: string) {
-  if (priority === 'URGENT') return 'danger' as const;
-  if (priority === 'HIGH') return 'warning' as const;
+  if (priority === 'URGENT' || priority === 'HIGH') return 'danger' as const;
+  if (priority === 'MEDIUM') return 'warning' as const;
   return 'secondary' as const;
 }
 
@@ -62,7 +63,7 @@ export function TicketHeader({
   const [addUserId, setAddUserId] = useState('');
 
   if (isLoading || !ticket) {
-    return <PanelLoading label="Loading ticket..." />;
+    return <PanelLoading label="Loading ticket details..." />;
   }
 
   const sla = features.slaPolicies
@@ -200,102 +201,110 @@ export function TicketHeaderView({
   const channel = conversationChannel ?? ticket.source;
 
   return (
-    <div className="border-b border-border bg-card px-4 py-3">
+    <div className="border-b border-slate-800/80 bg-slate-950/70 p-4 space-y-3">
       <div className="flex flex-wrap items-start justify-between gap-3">
-        <div className="min-w-0 flex-1">
-          <div className="text-lg font-bold text-primary">#{ticket.ticketNumber}</div>
+        <div className="min-w-0 flex-1 space-y-1">
+          <div className="font-mono text-xs font-bold text-emerald-400">
+            #{ticket.ticketNumber}
+          </div>
           {editingTitle ? (
-            <div className="mt-1 flex gap-2">
-              <Input value={titleDraft} onChange={(e) => onTitleDraftChange(e.target.value)} className="h-8" />
+            <div className="flex gap-2">
+              <Input value={titleDraft} onChange={(e) => onTitleDraftChange(e.target.value)} className="h-8 text-sm" />
               <Button size="sm" onClick={onSaveTitle} disabled={isUpdating}>Save</Button>
               <Button size="sm" variant="outline" onClick={onCancelEditTitle}>Cancel</Button>
             </div>
           ) : (
             <div className="flex items-center gap-2">
-              <h2 className="truncate text-base font-semibold">{ticket.title}</h2>
+              <h2 className="truncate text-base font-bold text-slate-100">{ticket.title}</h2>
               {isAdmin && (
-                <Button size="sm" variant="ghost" className="h-7 px-2 text-xs" onClick={onStartEditTitle}>
+                <Button size="sm" variant="ghost" className="h-6 px-2 text-[11px] text-slate-400 hover:text-emerald-300" onClick={onStartEditTitle}>
                   Edit
                 </Button>
               )}
             </div>
           )}
-          <div className="mt-2 flex flex-wrap gap-2">
+          <div className="flex flex-wrap gap-1.5 pt-1">
             <Badge variant={statusVariant(ticket.status)}>{ticket.status}</Badge>
             <Badge variant={priorityVariant(ticket.priority)}>{ticket.priority}</Badge>
           </div>
         </div>
         {sla && (
-          <div className={`rounded-lg px-3 py-2 text-xs font-medium ${sla === 'Breached' ? 'bg-red-50 text-red-700' : 'bg-amber-50 text-amber-800'}`}>
+          <div className={`rounded-lg border px-3 py-1.5 text-xs font-mono font-medium shadow-xs ${sla === 'Breached' ? 'border-rose-500/30 bg-rose-950/40 text-rose-300' : 'border-amber-500/30 bg-amber-950/40 text-amber-300'}`}>
             SLA: {sla}
           </div>
         )}
       </div>
 
-      <div className="mt-3 grid gap-1 text-sm text-muted-foreground sm:grid-cols-2">
+      {/* Details Grid */}
+      <div className="grid gap-2 text-xs text-slate-400 sm:grid-cols-4 rounded-lg border border-slate-800/80 bg-slate-900/60 p-2.5">
         <div>
-          <span className="font-medium text-foreground">Customer:</span>{' '}
-          {ticket.customer.displayName}
+          <span className="text-slate-500 font-medium block text-[10px] uppercase">Customer</span>
+          <span className="text-slate-200 font-medium">{ticket.customer.displayName}</span>
         </div>
         <div>
-          <span className="font-medium text-foreground">Channel:</span> {channelLabel(channel)}
+          <span className="text-slate-500 font-medium block text-[10px] uppercase">Channel</span>
+          <span className="text-slate-200 font-medium">{channelLabel(channel)}</span>
         </div>
         <div>
-          <span className="font-medium text-foreground">Team:</span>{' '}
-          {ticket.team?.name ?? 'Unassigned'}
+          <span className="text-slate-500 font-medium block text-[10px] uppercase">Team</span>
+          <span className="text-slate-200 font-medium">{ticket.team?.name ?? 'Unassigned'}</span>
         </div>
         <div>
-          <span className="font-medium text-foreground">Assignee:</span>{' '}
-          {ticket.assignee
-            ? getDisplayName(ticket.assignee.firstName, ticket.assignee.lastName, ticket.assignee.email)
-            : 'Unassigned'}
+          <span className="text-slate-500 font-medium block text-[10px] uppercase">Assignee</span>
+          <span className="text-slate-200 font-medium">
+            {ticket.assignee
+              ? getDisplayName(ticket.assignee.firstName, ticket.assignee.lastName, ticket.assignee.email)
+              : 'Unassigned'}
+          </span>
         </div>
       </div>
 
       {showCollaborators && collaborators.length > 0 && (
-        <div className="mt-2 flex flex-wrap gap-1">
-          <span className="text-xs text-muted-foreground">In chat:</span>
+        <div className="flex flex-wrap items-center gap-1.5 text-xs">
+          <span className="text-slate-500 text-[11px]">Collaborators:</span>
           {collaborators.map((c) => (
-            <Badge key={c.userId} variant="secondary" className="gap-1 text-[10px]">
+            <Badge key={c.userId} variant="secondary" className="gap-1 text-[10px] bg-slate-900 border-slate-800 text-slate-300">
               {getDisplayName(c.user.firstName, c.user.lastName, c.user.email)}
-              <button type="button" className="ml-1 hover:text-destructive" onClick={() => onRemoveCollaborator(c.userId)}>×</button>
+              <button type="button" className="ml-1 hover:text-rose-400" onClick={() => onRemoveCollaborator(c.userId)}>×</button>
             </Badge>
           ))}
         </div>
       )}
 
-      {showCollaborators && (
-      <div className="mt-2 flex flex-wrap items-center gap-2">
-        <select
-          className="h-8 rounded-md border border-border bg-background px-2 text-xs"
-          value={addUserId}
-          onChange={(e) => onAddUserIdChange(e.target.value)}
-        >
-          <option value="">+ Add employee to chat</option>
-          {availableToAdd.map((u) => (
-            <option key={u.id} value={u.id}>
-              {getDisplayName(u.firstName, u.lastName, u.email)}
-            </option>
-          ))}
-        </select>
-        <Button size="sm" variant="outline" disabled={!addUserId} onClick={onAddCollaborator}>
-          Add
-        </Button>
-      </div>
+      {showCollaborators && availableToAdd.length > 0 && (
+        <div className="flex flex-wrap items-center gap-2 pt-1 text-xs">
+          <select
+            className="h-7 rounded-lg border border-slate-800 bg-slate-900 px-2 text-xs text-slate-300 outline-none focus:border-emerald-500/50"
+            value={addUserId}
+            onChange={(e) => onAddUserIdChange(e.target.value)}
+          >
+            <option value="">+ Add collaborator to chat</option>
+            {availableToAdd.map((u) => (
+              <option key={u.id} value={u.id}>
+                {getDisplayName(u.firstName, u.lastName, u.email)}
+              </option>
+            ))}
+          </select>
+          <Button size="sm" variant="outline" className="h-7 text-xs px-2.5" disabled={!addUserId} onClick={onAddCollaborator}>
+            Add
+          </Button>
+        </div>
       )}
 
-      <div className="mt-3 flex flex-wrap items-center gap-2">
-        <Button size="sm" variant="outline" onClick={onAssignMe} disabled={isAssigning}>
+      {/* Action Toolbar */}
+      <div className="flex flex-wrap items-center gap-2 pt-1">
+        <Button size="sm" variant="secondary" onClick={onAssignMe} disabled={isAssigning} className="h-8 text-xs font-medium">
+          <UserPlus className="h-3.5 w-3.5 text-emerald-400" />
           {isAssigning ? 'Assigning...' : 'Assign to me'}
         </Button>
         {isAdmin && (
           <select
-            className="h-8 rounded-md border border-border bg-background px-2 text-xs"
+            className="h-8 rounded-lg border border-slate-800 bg-slate-900 px-2 text-xs text-slate-200 outline-none focus:border-emerald-500/50"
             value={ticket.assignee?.id ?? ''}
             disabled={isUpdating}
             onChange={(e) => onAssignUser(e.target.value)}
           >
-            <option value="">Unassign</option>
+            <option value="">Unassigned</option>
             {agents.map((u) => (
               <option key={u.id} value={u.id}>
                 {getDisplayName(u.firstName, u.lastName, u.email)}
@@ -304,7 +313,7 @@ export function TicketHeaderView({
           </select>
         )}
         <select
-          className="h-8 rounded-md border border-border bg-background px-2 text-xs"
+          className="h-8 rounded-lg border border-slate-800 bg-slate-900 px-2 text-xs text-slate-200 outline-none focus:border-emerald-500/50"
           value={ticket.status}
           disabled={isUpdating}
           onChange={(e) => onStatusChange(e.target.value)}
@@ -314,7 +323,7 @@ export function TicketHeaderView({
           ))}
         </select>
         <select
-          className="h-8 rounded-md border border-border bg-background px-2 text-xs"
+          className="h-8 rounded-lg border border-slate-800 bg-slate-900 px-2 text-xs text-slate-200 outline-none focus:border-emerald-500/50"
           value={ticket.priority}
           disabled={isUpdating}
           onChange={(e) => onPriorityChange(e.target.value)}
@@ -324,16 +333,19 @@ export function TicketHeaderView({
           ))}
         </select>
         {!isClosed ? (
-          <Button size="sm" variant="outline" onClick={onResolve} disabled={isResolving}>
-            {isResolving ? 'Resolving...' : 'Resolve'}
+          <Button size="sm" onClick={onResolve} disabled={isResolving} className="h-8 text-xs font-semibold">
+            <CheckCircle2 className="h-3.5 w-3.5" />
+            {isResolving ? 'Resolving...' : 'Resolve Ticket'}
           </Button>
         ) : (
-          <Button size="sm" variant="outline" onClick={onReopen} disabled={isReopening}>
-            {isReopening ? 'Reopening...' : 'Reopen'}
+          <Button size="sm" variant="outline" onClick={onReopen} disabled={isReopening} className="h-8 text-xs">
+            <RotateCcw className="h-3.5 w-3.5 text-amber-400" />
+            {isReopening ? 'Reopening...' : 'Reopen Ticket'}
           </Button>
         )}
         {isAdmin && (
-          <Button size="sm" variant="outline" className="text-destructive" onClick={onDelete} disabled={isDeleting}>
+          <Button size="sm" variant="ghost" className="h-8 text-xs text-rose-400 hover:text-rose-300 hover:bg-rose-950/30 ml-auto" onClick={onDelete} disabled={isDeleting}>
+            <Trash2 className="h-3.5 w-3.5" />
             {isDeleting ? 'Deleting...' : 'Delete'}
           </Button>
         )}
