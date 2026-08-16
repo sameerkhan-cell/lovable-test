@@ -6,9 +6,10 @@ import { tokenStorage } from '@/lib/auth/storage';
 import { useAuthUser } from '@/features/auth/hooks';
 import { ticketKeys } from '@/features/tickets/hooks';
 import { conversationKeys } from '@/features/conversations/hooks';
+import { notificationKeys } from '@/features/notifications/hooks';
 import { SOCKET_EVENTS } from '@/lib/socket/events';
 
-export type SocketStatus = 'disconnected' | 'connecting' | 'connected';
+export type SocketStatus = 'disconnected' | 'connecting' | 'connected' | 'polling';
 
 interface SocketContextValue {
   socket: Socket | null;
@@ -36,6 +37,21 @@ export function SocketProvider({ children }: { children: ReactNode }) {
 
     const token = tokenStorage.getAccessToken();
     if (!token) return;
+
+    if (!env.socketEnabled) {
+      setStatus('polling');
+      const poll = () => {
+        queryClient.invalidateQueries({ queryKey: ticketKeys.all });
+        queryClient.invalidateQueries({ queryKey: conversationKeys.all });
+        queryClient.invalidateQueries({ queryKey: notificationKeys.all });
+      };
+      poll();
+      const interval = window.setInterval(poll, env.pollingIntervalMs);
+      return () => {
+        window.clearInterval(interval);
+        setStatus('disconnected');
+      };
+    }
 
     setStatus('connecting');
 

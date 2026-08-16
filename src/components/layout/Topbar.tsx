@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { LogOut, Loader2, Search, Wifi, WifiOff } from 'lucide-react';
+import { LogOut, Loader2, RefreshCw, Search, Wifi, WifiOff } from 'lucide-react';
 import { useAuthUser, useLogout } from '@/features/auth/hooks';
 import { useSocket } from '@/lib/socket/SocketProvider';
 import { Button } from '@/components/ui/button';
@@ -14,14 +14,22 @@ export function Topbar({ onOpenSearch, className }: { onOpenSearch?: () => void;
   const { status } = useSocket();
 
   const statusLabel =
-    status === 'connected' ? 'Live' : status === 'connecting' ? 'Reconnecting...' : 'Offline';
+    status === 'connected'
+      ? 'Live'
+      : status === 'polling'
+        ? 'Auto-refresh'
+        : status === 'connecting'
+          ? 'Reconnecting...'
+          : 'Offline';
 
   const statusClass =
     status === 'connected'
       ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400'
-      : status === 'connecting'
-        ? 'bg-blue-500/10 text-blue-600 dark:text-blue-400'
-        : 'bg-amber-500/10 text-amber-600 dark:text-amber-400';
+      : status === 'polling'
+        ? 'bg-sky-500/10 text-sky-600 dark:text-sky-400'
+        : status === 'connecting'
+          ? 'bg-blue-500/10 text-blue-600 dark:text-blue-400'
+          : 'bg-amber-500/10 text-amber-600 dark:text-amber-400';
 
   return (
     <header className={cn('flex h-14 items-center justify-between border-b border-border bg-card px-4', className)}>
@@ -44,6 +52,8 @@ export function Topbar({ onOpenSearch, className }: { onOpenSearch?: () => void;
         <div className={`flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium ${statusClass}`}>
           {status === 'connecting' ? (
             <Loader2 className="h-3.5 w-3.5 animate-spin" />
+          ) : status === 'polling' ? (
+            <RefreshCw className="h-3.5 w-3.5 animate-spin" />
           ) : status === 'connected' ? (
             <Wifi className="h-3.5 w-3.5" />
           ) : (
