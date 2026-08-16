@@ -1,10 +1,15 @@
 import { useEffect, useRef, useState } from 'react';
 import { Loader2, Phone, Unplug } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { Card } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { ErrorState } from '@/components/feedback/states';
 import { useToast } from '@/components/feedback/ToastProvider';
+import { useConfirm } from '@/components/feedback/ConfirmDialogProvider';
+import {
+  SettingsCard,
+  SettingsHeader,
+  SettingsPage,
+} from '@/features/settings/components/settings-ui';
 import { QrDisplay } from '../components/QrDisplay';
 import {
   useConnectWhatsApp,
@@ -15,13 +20,14 @@ import {
 
 function statusBadgeClass(status: string) {
   const value = status.toLowerCase();
-  if (value === 'connected' || value === 'open') return 'bg-emerald-100 text-emerald-800';
-  if (value === 'connecting' || value === 'qr_required') return 'bg-amber-100 text-amber-800';
-  return 'bg-muted text-muted-foreground';
+  if (value === 'connected' || value === 'open') return 'bg-emerald-100 text-emerald-800 border-emerald-200';
+  if (value === 'connecting' || value === 'qr_required') return 'bg-amber-100 text-amber-900 border-amber-200';
+  return 'bg-slate-100 text-slate-700 border-slate-200';
 }
 
 export function WhatsAppSettingsPage() {
   const toast = useToast();
+  const confirm = useConfirm();
   const { data: instance, isLoading, isError, refetch } = useMyWhatsAppInstance();
   const connect = useConnectWhatsApp();
   const refreshQr = useRefreshWhatsAppQr();
@@ -51,7 +57,6 @@ export function WhatsAppSettingsPage() {
     }
   }, [isConnected, toast]);
 
-  // Auto-refresh QR every 25s while waiting for scan
   useEffect(() => {
     if (!showQr) return;
     const timer = window.setInterval(() => {
@@ -96,7 +101,14 @@ export function WhatsAppSettingsPage() {
   };
 
   const handleDisconnect = async () => {
-    if (!window.confirm('Disconnect your WhatsApp from this account?')) return;
+    const ok = await confirm({
+      title: 'Disconnect WhatsApp?',
+      description: 'Your WhatsApp will be unlinked from this account. You can connect again later.',
+      confirmLabel: 'Disconnect',
+      icon: 'warning',
+      destructive: true,
+    });
+    if (!ok) return;
     try {
       await disconnect.mutateAsync();
       setQrCode(null);
@@ -109,43 +121,46 @@ export function WhatsAppSettingsPage() {
   };
 
   return (
-    <div className="h-full overflow-auto p-6">
-      <div className="mx-auto max-w-2xl space-y-6">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight">WhatsApp</h1>
-          <p className="text-sm text-muted-foreground">
-            Connect your own WhatsApp number. Scan QR code to link your device.
-          </p>
+    <SettingsPage>
+      <SettingsHeader
+        icon={Phone}
+        title="WhatsApp"
+        description="Connect your own WhatsApp number. Scan QR code to link your device."
+      />
+
+      {isLoading && (
+        <div className="flex justify-center py-16">
+          <Loader2 className="h-8 w-8 animate-spin text-slate-500" />
         </div>
+      )}
 
-        {isLoading && (
-          <div className="flex justify-center py-16">
-            <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
-          </div>
-        )}
+      {isError && <ErrorState onRetry={() => refetch()} />}
 
-        {isError && <ErrorState onRetry={() => refetch()} />}
-
-        {!isLoading && !isError && (
-          <Card className="space-y-5 p-6">
-            <div className="flex items-center gap-3">
-              <div className="rounded-full bg-emerald-50 p-3">
-                <Phone className="h-5 w-5 text-emerald-700" />
-              </div>
-              <div>
-                <div className="font-medium">Your WhatsApp connection</div>
-                {instance ? (
-                  <div className="mt-1 flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
-                    <Badge className={statusBadgeClass(instance.status)}>{instance.status}</Badge>
-                    {instance.phoneNumber && <span>{instance.phoneNumber}</span>}
-                  </div>
-                ) : (
-                  <p className="text-sm text-muted-foreground">Not connected yet</p>
-                )}
-              </div>
+      {!isLoading && !isError && (
+        <SettingsCard title="Your connection">
+          <div className="flex items-center gap-4">
+            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-emerald-100 border border-emerald-200 dark:bg-emerald-500/15 dark:border-emerald-500/30">
+              <Phone className="h-6 w-6 text-emerald-700 dark:text-emerald-400" />
             </div>
+            <div>
+              <p className="font-bold text-slate-900 dark:text-foreground">Your WhatsApp connection</p>
+              {instance ? (
+                <div className="mt-1 flex flex-wrap items-center gap-2">
+                  <Badge className={statusBadgeClass(instance.status)}>{instance.status}</Badge>
+                  {instance.phoneNumber && (
+                    <span className="text-sm font-semibold text-slate-700 dark:text-muted-foreground">
+                      {instance.phoneNumber}
+                    </span>
+                  )}
+                </div>
+              ) : (
+                <p className="mt-1 text-sm font-medium text-slate-600 dark:text-muted-foreground">Not connected yet</p>
+              )}
+            </div>
+          </div>
 
-            {showQr && (
+          {showQr && (
+            <div className="mt-6 border-t border-slate-200 pt-6 dark:border-border">
               <QrDisplay
                 qrCode={qrCode}
                 qrToken={qrToken}
@@ -153,35 +168,39 @@ export function WhatsAppSettingsPage() {
                 onRefresh={handleRefreshQr}
                 refreshing={refreshQr.isPending}
               />
-            )}
-
-            <div className="flex flex-wrap gap-2">
-              {!isConnected && (
-                <Button onClick={handleConnect} disabled={connect.isPending}>
-                  {connect.isPending && <Loader2 className="h-4 w-4 animate-spin" />}
-                  {instance ? 'Reconnect WhatsApp' : 'Connect WhatsApp'}
-                </Button>
-              )}
-              {instance && !isConnected && !showQr && (
-                <Button variant="outline" onClick={handleRefreshQr} disabled={refreshQr.isPending}>
-                  Show QR Code
-                </Button>
-              )}
-              {instance && (
-                <Button
-                  variant="outline"
-                  className="text-destructive"
-                  onClick={handleDisconnect}
-                  disabled={disconnect.isPending}
-                >
-                  <Unplug className="h-4 w-4" />
-                  Disconnect
-                </Button>
-              )}
             </div>
-          </Card>
-        )}
-      </div>
-    </div>
+          )}
+
+          <div className="mt-6 flex flex-wrap gap-2 border-t border-slate-200 pt-6 dark:border-border">
+            {!isConnected && (
+              <Button
+                onClick={handleConnect}
+                disabled={connect.isPending}
+                className="bg-amber-600 hover:bg-amber-700 text-white font-bold"
+              >
+                {connect.isPending && <Loader2 className="h-4 w-4 animate-spin" />}
+                {instance ? 'Reconnect WhatsApp' : 'Connect WhatsApp'}
+              </Button>
+            )}
+            {instance && !isConnected && !showQr && (
+              <Button variant="outline" onClick={handleRefreshQr} disabled={refreshQr.isPending}>
+                Show QR Code
+              </Button>
+            )}
+            {instance && (
+              <Button
+                variant="outline"
+                className="text-destructive border-destructive/30"
+                onClick={handleDisconnect}
+                disabled={disconnect.isPending}
+              >
+                <Unplug className="h-4 w-4" />
+                Disconnect
+              </Button>
+            )}
+          </div>
+        </SettingsCard>
+      )}
+    </SettingsPage>
   );
 }

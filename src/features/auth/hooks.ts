@@ -2,8 +2,10 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from 'react-router-dom';
 import { tokenStorage } from '@/lib/auth/storage';
 import { customerTokenStorage } from '@/lib/auth/customer-storage';
+import { getDefaultEmployeePath } from '@/app/router/route-access';
+import { DEFAULT_FEATURE_FLAGS } from '@/lib/features/types';
 import { authApi } from './api';
-import type { LoginInput } from './types';
+import type { LoginInput, UpdateProfileInput } from './types';
 
 export const authKeys = {
   me: ['auth', 'me'] as const,
@@ -37,7 +39,7 @@ export function useLogin() {
       customerTokenStorage.clear();
       tokenStorage.setTokens(data.accessToken, data.refreshToken);
       queryClient.setQueryData(authKeys.me, data.user);
-      navigate('/inbox', { replace: true });
+      navigate(getDefaultEmployeePath(data.user, DEFAULT_FEATURE_FLAGS), { replace: true });
     },
   });
 }
@@ -51,7 +53,7 @@ export function useRegister() {
     onSuccess: (data) => {
       tokenStorage.setTokens(data.accessToken, data.refreshToken);
       queryClient.setQueryData(authKeys.me, data.user);
-      navigate('/inbox', { replace: true });
+      navigate(getDefaultEmployeePath(data.user, DEFAULT_FEATURE_FLAGS), { replace: true });
     },
   });
 }
@@ -67,6 +69,31 @@ export function useLogout() {
       customerTokenStorage.clear();
       queryClient.clear();
       navigate('/login', { replace: true });
+    },
+  });
+}
+
+export function useUpdateProfile() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (input: UpdateProfileInput) => authApi.updateMe(input),
+    onSuccess: (user) => {
+      queryClient.setQueryData(authKeys.me, user);
+      queryClient.invalidateQueries({ queryKey: ['organization'] });
+    },
+  });
+}
+
+export function useUploadMyAvatar() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (file: File) => authApi.uploadMyAvatar(file),
+    onSuccess: (user) => {
+      queryClient.setQueryData(authKeys.me, user);
+      queryClient.invalidateQueries({ queryKey: ['tickets'] });
+      queryClient.invalidateQueries({ queryKey: ['users'] });
     },
   });
 }

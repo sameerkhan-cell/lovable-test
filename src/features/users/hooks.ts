@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { usersApi } from './api';
+import { EMPLOYEES_PAGE_SIZE, usersApi } from './api';
 import type { CreateUserInput } from './types';
 
 export const userKeys = {
@@ -7,10 +7,10 @@ export const userKeys = {
   roles: ['roles'] as const,
 };
 
-export function useUsers(search?: string) {
+export function useUsers(search?: string, page = 1) {
   return useQuery({
-    queryKey: [...userKeys.all, search ?? ''],
-    queryFn: () => usersApi.list({ search, limit: 50 }),
+    queryKey: [...userKeys.all, search ?? '', page],
+    queryFn: () => usersApi.list({ search, page, limit: EMPLOYEES_PAGE_SIZE }),
   });
 }
 
@@ -51,6 +51,18 @@ export function useUpdateUser() {
       usersApi.update(id, input),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: userKeys.all });
+    },
+  });
+}
+
+export function useUploadUserAvatar() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: ({ id, file }: { id: string; file: File }) => usersApi.uploadAvatar(id, file),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: userKeys.all });
+      queryClient.invalidateQueries({ queryKey: ['tickets'] });
     },
   });
 }

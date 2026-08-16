@@ -3,9 +3,17 @@ export interface AuthUser {
   email: string;
   firstName: string | null;
   lastName: string | null;
+  avatarUrl: string | null;
   organizationId: string;
+  organizationName: string;
   roles: string[];
   permissions: string[];
+}
+
+export interface UpdateProfileInput {
+  firstName?: string;
+  lastName?: string;
+  organizationName?: string;
 }
 
 export interface AuthResponse {
@@ -18,7 +26,7 @@ export interface AuthResponse {
 export interface LoginInput {
   identifier: string;
   password: string;
-  organizationSlug: string;
+  organizationSlug?: string;
 }
 
 export type UnifiedLoginResponse =

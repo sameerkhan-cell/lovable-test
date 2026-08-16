@@ -3,10 +3,18 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { Loader2, Mail, Save } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Card } from '@/components/ui/card';
+import { Select } from '@/components/ui/select';
 import { ErrorState } from '@/components/feedback/states';
 import { useToast } from '@/components/feedback/ToastProvider';
 import { useOrganization, useUpdateOrganization } from '@/features/organizations/hooks';
+import {
+  SettingsCard,
+  SettingsHeader,
+  SettingsHelp,
+  SettingsLabel,
+  SettingsPage,
+  settingsInputClass,
+} from '../components/settings-ui';
 
 export function EmailSettingsPage() {
   const toast = useToast();
@@ -55,69 +63,93 @@ export function EmailSettingsPage() {
 
   if (isLoading) {
     return (
-      <div className="flex justify-center p-12">
-        <Loader2 className="h-8 w-8 animate-spin" />
+      <div className="flex h-full items-center justify-center bg-slate-50 dark:bg-background">
+        <Loader2 className="h-8 w-8 animate-spin text-slate-500" />
       </div>
     );
   }
   if (isError) return <ErrorState onRetry={() => refetch()} />;
 
   return (
-    <div className="p-6">
-      <h1 className="mb-2 text-2xl font-bold">Email Channels</h1>
-      <p className="mb-6 text-sm text-muted-foreground">
-        Outbound email API — invites aur notifications is se jayengi
-      </p>
+    <SettingsPage>
+      <SettingsHeader
+        icon={Mail}
+        title="Email Channels"
+        description="Outbound email API — invites aur notifications is se jayengi"
+      />
 
-      <Card className="max-w-xl space-y-4 p-6">
-        <div className="space-y-1">
-          <label className="text-sm font-medium">Provider</label>
-          <select
-            className="h-10 w-full rounded-md border border-border bg-background px-3 text-sm"
-            value={form.provider}
-            onChange={(e) =>
-              setForm((p) => ({ ...p, provider: e.target.value as typeof form.provider }))
-            }
+      <SettingsCard title="SMTP / API configuration">
+        <div className="space-y-4 max-w-xl">
+          <div className="space-y-1.5">
+            <SettingsLabel>Provider</SettingsLabel>
+            <Select
+              variant="settings"
+              value={form.provider}
+              onValueChange={(provider) =>
+                setForm((p) => ({ ...p, provider: provider as typeof form.provider }))
+              }
+              options={[
+                { value: 'log', label: 'Log only (dev)' },
+                { value: 'sendgrid', label: 'SendGrid API' },
+                { value: 'smtp', label: 'SMTP' },
+              ]}
+            />
+          </div>
+          <div className="space-y-1.5">
+            <SettingsLabel>From email address</SettingsLabel>
+            <Input
+              className={settingsInputClass}
+              placeholder="noreply@company.com"
+              value={form.fromAddress}
+              onChange={(e) => setForm((p) => ({ ...p, fromAddress: e.target.value }))}
+            />
+          </div>
+          <div className="space-y-1.5">
+            <SettingsLabel>From name</SettingsLabel>
+            <Input
+              className={settingsInputClass}
+              placeholder="Support Team"
+              value={form.fromName}
+              onChange={(e) => setForm((p) => ({ ...p, fromName: e.target.value }))}
+            />
+          </div>
+          {form.provider === 'sendgrid' && (
+            <div className="space-y-1.5">
+              <SettingsLabel>SendGrid API key</SettingsLabel>
+              <Input
+                type="password"
+                className={settingsInputClass}
+                placeholder="SG...."
+                value={form.sendgridApiKey}
+                onChange={(e) => setForm((p) => ({ ...p, sendgridApiKey: e.target.value }))}
+              />
+            </div>
+          )}
+          {form.provider === 'smtp' && (
+            <div className="space-y-1.5">
+              <SettingsLabel>SMTP host</SettingsLabel>
+              <Input
+                className={settingsInputClass}
+                placeholder="smtp.example.com"
+                value={form.smtpHost}
+                onChange={(e) => setForm((p) => ({ ...p, smtpHost: e.target.value }))}
+              />
+            </div>
+          )}
+          <Button
+            onClick={() => save.mutate()}
+            disabled={save.isPending}
+            className="bg-amber-600 hover:bg-amber-700 text-white font-bold"
           >
-            <option value="log">Log only (dev)</option>
-            <option value="sendgrid">SendGrid API</option>
-            <option value="smtp">SMTP</option>
-          </select>
+            {save.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
+            Save email settings
+          </Button>
+          <SettingsHelp>
+            <Mail className="mr-1 inline h-3 w-3" />
+            Team invites aur notification emails is configuration se bheji jati hain.
+          </SettingsHelp>
         </div>
-        <Input
-          placeholder="From email address"
-          value={form.fromAddress}
-          onChange={(e) => setForm((p) => ({ ...p, fromAddress: e.target.value }))}
-        />
-        <Input
-          placeholder="From name"
-          value={form.fromName}
-          onChange={(e) => setForm((p) => ({ ...p, fromName: e.target.value }))}
-        />
-        {form.provider === 'sendgrid' && (
-          <Input
-            type="password"
-            placeholder="SendGrid API key"
-            value={form.sendgridApiKey}
-            onChange={(e) => setForm((p) => ({ ...p, sendgridApiKey: e.target.value }))}
-          />
-        )}
-        {form.provider === 'smtp' && (
-          <Input
-            placeholder="SMTP host"
-            value={form.smtpHost}
-            onChange={(e) => setForm((p) => ({ ...p, smtpHost: e.target.value }))}
-          />
-        )}
-        <Button onClick={() => save.mutate()} disabled={save.isPending}>
-          {save.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
-          Save email settings
-        </Button>
-        <p className="text-xs text-muted-foreground">
-          <Mail className="mr-1 inline h-3 w-3" />
-          Team invites aur notification emails is configuration se bheji jati hain.
-        </p>
-      </Card>
-    </div>
+      </SettingsCard>
+    </SettingsPage>
   );
 }

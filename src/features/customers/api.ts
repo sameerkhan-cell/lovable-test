@@ -18,11 +18,18 @@ export interface Customer {
 }
 
 export interface CustomerCreateResponse extends Customer {
-  portalPassword?: string;
+  portalPassword: string;
+  portalLoginPassword: string;
 }
 
 export const customersApi = {
-  list(params?: { search?: string; page?: number; limit?: number }) {
+  list(params?: {
+    search?: string;
+    page?: number;
+    limit?: number;
+    workspaceId?: string;
+    withoutDedicatedWorkspace?: boolean;
+  }) {
     return apiListRequest<Customer>(`/customers${toQuery(params ?? {})}`);
   },
 
@@ -36,6 +43,7 @@ export const customersApi = {
     phone?: string;
     company?: string;
     tags?: string[];
+    password?: string;
   }) {
     return apiRequest<CustomerCreateResponse>('/customers', { method: 'POST', body: payload });
   },

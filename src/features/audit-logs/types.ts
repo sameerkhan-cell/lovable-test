@@ -6,6 +6,7 @@ export interface AuditLog {
   summary: string;
   metadata: Record<string, unknown>;
   ipAddress: string | null;
+  userAgent: string | null;
   createdAt: string;
   actor: {
     id: string;

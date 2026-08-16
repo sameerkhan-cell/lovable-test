@@ -15,7 +15,27 @@ export interface Ticket {
     email: string;
     firstName: string | null;
     lastName: string | null;
+    avatarUrl?: string | null;
   } | null;
+  assignee?: {
+    id: string;
+    email: string;
+    firstName: string | null;
+    lastName: string | null;
+    avatarUrl?: string | null;
+  } | null;
+  participants?: Array<{
+    userId: string;
+    role: string;
+    joinedAt?: string;
+    user: {
+      id: string;
+      email: string;
+      firstName: string | null;
+      lastName: string | null;
+      avatarUrl?: string | null;
+    };
+  }>;
   resolvedAt: string | null;
   closedAt: string | null;
   slaDueAt: string | null;
@@ -37,12 +57,14 @@ export interface TicketDetail extends Ticket {
     email: string;
     firstName: string | null;
     lastName: string | null;
+    avatarUrl: string | null;
   } | null;
   createdBy?: {
     id: string;
     email: string;
     firstName: string | null;
     lastName: string | null;
+    avatarUrl: string | null;
   } | null;
   team?: { id: string; name: string } | null;
   participants?: Array<{
@@ -54,6 +76,7 @@ export interface TicketDetail extends Ticket {
       email: string;
       firstName: string | null;
       lastName: string | null;
+      avatarUrl: string | null;
     };
   }>;
 }
@@ -66,6 +89,7 @@ export interface TicketTimelineItem {
     email: string;
     firstName: string | null;
     lastName: string | null;
+    avatarUrl: string | null;
   } | null;
   metadata: Record<string, unknown>;
   createdAt: string;
@@ -92,6 +116,7 @@ export interface ListTicketsParams {
   priority?: string;
   assignedUserId?: string;
   assignedTeamId?: string;
+  workspaceId?: string;
 }
 
 export type InboxFilter =

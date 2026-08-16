@@ -2,7 +2,9 @@ import { useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { User } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { useInboxTickets, parseInboxFilter } from '@/features/tickets/hooks';
+import { useInboxTickets, parseInboxFilter, getInboxFilterCounts } from '@/features/tickets/hooks';
+import { useAuthUser } from '@/features/auth/hooks';
+import { useWorkspace } from '@/lib/workspaces/WorkspaceProvider';
 import type { InboxFilter } from '@/features/tickets/types';
 import { useLayoutPreferences } from '@/lib/layout/LayoutPreferencesProvider';
 import { TicketListPanel } from '../components/TicketListPanel';
@@ -19,7 +21,14 @@ export function InboxPage() {
   const [search, setSearch] = useState(searchParams.get('q') ?? '');
   const [showCreate, setShowCreate] = useState(false);
   const selectedId = searchParams.get('ticket');
-  const { tickets, isLoading, isError, error, refetch } = useInboxTickets(filter, search);
+  const { data: user } = useAuthUser();
+  const { activeWorkspaceId, activeWorkspace } = useWorkspace();
+  const { tickets, allTickets, isLoading, isError, error, refetch } = useInboxTickets(
+    filter,
+    search,
+    activeWorkspaceId,
+  );
+  const filterCounts = getInboxFilterCounts(allTickets, user?.id);
   const { ticketListCollapsed, customerPanelCollapsed, toggleCustomerPanel } = useLayoutPreferences();
 
   const handleSelect = (ticketId: string) => {
@@ -87,12 +96,14 @@ export function InboxPage() {
             isError={isError}
             onRetry={() => refetch()}
             onCreateClick={() => setShowCreate(true)}
+            onTicketDeleted={handleTicketDeleted}
             collapsed={ticketListCollapsed}
+            filterCounts={filterCounts}
           />
         </div>
         <ConversationPanel ticketId={selectedId} onTicketDeleted={handleTicketDeleted} />
         {!customerPanelCollapsed && (
-          <CustomerPanel ticketId={selectedId} />
+          <CustomerPanel ticketId={selectedId} onTicketSelect={handleSelect} />
         )}
         {customerPanelCollapsed && selectedId && (
           <div className="flex w-10 shrink-0 flex-col items-center border-l border-border bg-card py-2">
@@ -111,6 +122,9 @@ export function InboxPage() {
         open={showCreate}
         onClose={() => setShowCreate(false)}
         onCreated={handleCreated}
+        workspaceId={activeWorkspaceId}
+        workspaceCustomerId={activeWorkspace?.customerId}
+        workspaceCustomerName={activeWorkspace?.customerName}
       />
     </>
   );

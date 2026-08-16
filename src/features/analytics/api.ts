@@ -1,9 +1,10 @@
 import { apiRequest } from '@/lib/api/client';
 import { toQuery } from '@/lib/api/query';
+import type { DashboardData, ReportFilters } from './types';
 
 export const analyticsApi = {
   dashboard() {
-    return apiRequest<Record<string, unknown>>('/analytics/dashboard');
+    return apiRequest<DashboardData>('/analytics/dashboard');
   },
 
   tickets(dateFrom?: string, dateTo?: string) {
@@ -24,5 +25,9 @@ export const analyticsApi = {
     return apiRequest<import('./types').AgentClientActivityReport>(
       `/analytics/agent-activity${toQuery(params ?? {})}`,
     );
+  },
+
+  reportFilters() {
+    return apiRequest<ReportFilters>('/analytics/report-filters');
   },
 };

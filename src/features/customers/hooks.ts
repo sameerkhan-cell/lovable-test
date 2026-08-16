@@ -2,15 +2,15 @@ import { useQuery } from '@tanstack/react-query';
 import { customersApi } from './api';
 
 export const customerKeys = {
-  list: (search?: string) => ['customers', 'list', search ?? ''] as const,
+  list: (search?: string, page?: number) => ['customers', 'list', search ?? '', page ?? 1] as const,
   detail360: (id: string) => ['customers', '360', id] as const,
   conversations: (id: string) => ['customers', 'conversations', id] as const,
 };
 
-export function useCustomers(search?: string) {
+export function useCustomers(search?: string, page = 1) {
   return useQuery({
-    queryKey: customerKeys.list(search),
-    queryFn: () => customersApi.list({ search, limit: 50 }),
+    queryKey: customerKeys.list(search, page),
+    queryFn: () => customersApi.list({ search, page, limit: 24 }),
   });
 }
 

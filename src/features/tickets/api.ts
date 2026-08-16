@@ -1,4 +1,4 @@
-import { apiListRequest, apiRequest } from '@/lib/api/client';
+import { apiListRequest, apiRequest, apiFormRequest } from '@/lib/api/client';
 import { toQuery } from '@/lib/api/query';
 
 import type {
@@ -16,6 +16,7 @@ export const ticketsApi = {
 
   create(payload: {
     customerId: string;
+    workspaceId: string;
     title: string;
     description?: string;
     priority?: string;
@@ -34,18 +35,29 @@ export const ticketsApi = {
     return apiRequest<TicketTimelineItem[]>(`/tickets/${id}/timeline`);
   },
 
-  addComment(id: string, content: string) {
-    return apiRequest<TicketComment>(`/tickets/${id}/comments`, {
-      method: 'POST',
-      body: { content },
-    });
+  markVoiceListened(ticketId: string, eventId: string) {
+    return apiRequest<{ listenedAt: string }>(
+      `/tickets/${ticketId}/timeline/${eventId}/listen`,
+      { method: 'POST' },
+    );
   },
 
-  addInternalNote(id: string, content: string) {
-    return apiRequest<TicketComment>(`/tickets/${id}/internal-notes`, {
-      method: 'POST',
-      body: { content },
-    });
+  addComment(id: string, payload: { content: string; files?: File[] }) {
+    const formData = new FormData();
+    formData.append('content', payload.content);
+    for (const file of payload.files ?? []) {
+      formData.append('files', file);
+    }
+    return apiFormRequest<TicketComment>(`/tickets/${id}/comments`, formData);
+  },
+
+  addInternalNote(id: string, payload: { content: string; files?: File[] }) {
+    const formData = new FormData();
+    formData.append('content', payload.content);
+    for (const file of payload.files ?? []) {
+      formData.append('files', file);
+    }
+    return apiFormRequest<TicketComment>(`/tickets/${id}/internal-notes`, formData);
   },
 
   assign(id: string, payload: { userId?: string; teamId?: string }) {

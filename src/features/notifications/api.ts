@@ -1,5 +1,9 @@
-import { apiRequest } from '@/lib/api/client';
+import { apiListRequest, apiRequest } from '@/lib/api/client';
 import { toQuery } from '@/lib/api/query';
+
+export type NotificationBucket = 'recent' | 'resolved' | 'pending';
+
+export const NOTIFICATION_PAGE_SIZE = 30;
 
 export interface NotificationItem {
   id: string;
@@ -7,6 +11,10 @@ export interface NotificationItem {
   title: string;
   body: string;
   ticketId: string | null;
+  ticketNumber: string | null;
+  ticketStatus: string | null;
+  customerName: string | null;
+  payload: Record<string, unknown>;
   readAt: string | null;
   createdAt: string;
 }
@@ -16,6 +24,16 @@ export const notificationsApi = {
     return apiRequest<NotificationItem[]>(
       `/notifications${toQuery({ unread: unreadOnly ? 'true' : undefined })}`,
     );
+  },
+
+  listBucket(bucket: NotificationBucket, page = 1, limit = NOTIFICATION_PAGE_SIZE) {
+    return apiListRequest<NotificationItem>(
+      `/notifications${toQuery({ bucket, page, limit })}`,
+    );
+  },
+
+  unreadCount() {
+    return apiRequest<{ count: number }>('/notifications/unread-count');
   },
 
   markRead(id: string) {

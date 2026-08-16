@@ -1,6 +1,7 @@
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import { cn } from '@/lib/utils/cn';
+import { blockMarkdownComponents, markdownProseClass } from './markdownComponents';
 
 export function MarkdownContent({
   content,
@@ -10,15 +11,10 @@ export function MarkdownContent({
   className?: string;
 }) {
   return (
-    <div
-      className={cn(
-        'prose prose-sm max-w-none dark:prose-invert',
-        'prose-headings:font-semibold prose-p:my-2 prose-ul:my-2 prose-ol:my-2',
-        'prose-pre:bg-muted prose-pre:text-foreground prose-code:text-primary',
-        className,
-      )}
-    >
-      <ReactMarkdown remarkPlugins={[remarkGfm]}>{content}</ReactMarkdown>
+    <div className={cn(markdownProseClass, className)}>
+      <ReactMarkdown remarkPlugins={[remarkGfm]} components={blockMarkdownComponents}>
+        {content}
+      </ReactMarkdown>
     </div>
   );
 }

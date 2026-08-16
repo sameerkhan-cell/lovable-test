@@ -1,6 +1,6 @@
 import type { TicketTimelineItem } from '../types';
 import { formatRelativeTime, getDisplayName } from '@/lib/utils/cn';
-import { MarkdownContent } from '@/components/markdown/MarkdownContent';
+import { MentionContent } from '@/components/markdown/MentionContent';
 
 export function TicketTimeline({ items }: { items: TicketTimelineItem[] }) {
   if (items.length === 0) {
@@ -29,7 +29,7 @@ export function TicketTimeline({ items }: { items: TicketTimelineItem[] }) {
             )}
             {isNote && typeof content === 'string' ? (
               <div className="mt-2">
-                <MarkdownContent content={content} />
+                <MentionContent content={content} />
               </div>
             ) : item.metadata && Object.keys(item.metadata).length > 0 && !isNote ? (
               <pre className="mt-2 overflow-x-auto rounded bg-muted p-2 text-[10px] text-muted-foreground">

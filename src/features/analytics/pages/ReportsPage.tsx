@@ -1,208 +1,152 @@
 import { useState } from 'react';
-import { ChevronDown, ChevronRight, Loader2, Users } from 'lucide-react';
-import { Card } from '@/components/ui/card';
-import { Badge } from '@/components/ui/badge';
-import { Input } from '@/components/ui/input';
+import { useNavigate } from 'react-router-dom';
+import { Loader2, TrendingUp } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Select } from '@/components/ui/select';
 import { ErrorState } from '@/components/feedback/states';
-import { useAgentActivityReport } from '../hooks';
-import type { AgentActivityClient, AgentActivityRow } from '../types';
-import { channelLabel, formatDateTime, formatDuration } from '@/lib/utils/format';
-
-function ClientRow({ client }: { client: AgentActivityClient }) {
-  const [open, setOpen] = useState(false);
-
-  return (
-    <div className="border-b last:border-0">
-      <button
-        type="button"
-        className="flex w-full items-start gap-2 px-4 py-3 text-left hover:bg-muted/40"
-        onClick={() => setOpen((v) => !v)}
-      >
-        {open ? (
-          <ChevronDown className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" />
-        ) : (
-          <ChevronRight className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" />
-        )}
-        <div className="min-w-0 flex-1">
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="font-medium">{client.customerName}</span>
-            <Badge variant="secondary">{client.ticketCount} tickets</Badge>
-            <Badge variant="secondary">{formatDuration(client.totalDurationMs)}</Badge>
-          </div>
-          <p className="mt-1 text-xs text-muted-foreground">
-            {client.phone ?? client.email ?? 'No contact'} · Started {formatDateTime(client.workStartedAt)}
-            {client.workEndedAt ? ` · Last activity ${formatDateTime(client.workEndedAt)}` : ' · Ongoing'}
-          </p>
-          <p className="mt-2 line-clamp-2 text-sm text-muted-foreground">{client.discussionSummary}</p>
-        </div>
-      </button>
-
-      {open && (
-        <div className="space-y-4 bg-muted/20 px-4 pb-4 pl-10">
-          <div>
-            <h4 className="mb-2 text-xs font-semibold uppercase text-muted-foreground">Tickets</h4>
-            <div className="space-y-2">
-              {client.tickets.map((ticket) => (
-                <div key={ticket.ticketId} className="rounded-lg border bg-card p-3 text-sm">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="font-medium">#{ticket.ticketNumber}</span>
-                    <span>{ticket.title}</span>
-                    <Badge variant="secondary">{ticket.status}</Badge>
-                    <Badge variant="secondary">{channelLabel(ticket.channel)}</Badge>
-                  </div>
-                  <p className="mt-1 text-xs text-muted-foreground">
-                    {formatDateTime(ticket.startedAt)}
-                    {ticket.endedAt ? ` → ${formatDateTime(ticket.endedAt)}` : ' → ongoing'} ·{' '}
-                    {formatDuration(ticket.durationMs)} · {ticket.messageCount} messages
-                  </p>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          <div>
-            <h4 className="mb-2 text-xs font-semibold uppercase text-muted-foreground">
-              Conversation (kya baat hui)
-            </h4>
-            <div className="max-h-64 space-y-2 overflow-auto rounded-lg border bg-card p-3">
-              {client.recentDiscussion.length === 0 && (
-                <p className="text-sm text-muted-foreground">No messages yet.</p>
-              )}
-              {client.recentDiscussion.map((msg, idx) => (
-                <div key={`${msg.at}-${idx}`} className="text-sm">
-                  <span className="text-xs text-muted-foreground">
-                    {formatDateTime(msg.at)} · {channelLabel(msg.channel)} ·{' '}
-                    {msg.direction === 'INBOUND' ? 'Customer' : 'Agent'}
-                  </span>
-                  <p className="mt-0.5">{msg.preview}</p>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
-      )}
-    </div>
-  );
-}
-
-function AgentSection({ agent }: { agent: AgentActivityRow }) {
-  const [open, setOpen] = useState(true);
-
-  return (
-    <Card className="overflow-hidden">
-      <button
-        type="button"
-        className="flex w-full items-center justify-between gap-3 border-b bg-muted/30 px-5 py-4 text-left hover:bg-muted/50"
-        onClick={() => setOpen((v) => !v)}
-      >
-        <div className="flex items-center gap-3">
-          {open ? <ChevronDown className="h-4 w-4" /> : <ChevronRight className="h-4 w-4" />}
-          <div>
-            <p className="font-semibold">{agent.name}</p>
-            <p className="text-xs text-muted-foreground">{agent.email}</p>
-          </div>
-        </div>
-        <div className="flex flex-wrap gap-2">
-          <Badge>{agent.totalClients} clients</Badge>
-          <Badge variant="secondary">{agent.totalTickets} tickets</Badge>
-        </div>
-      </button>
-
-      {open && (
-        <div>
-          {agent.clients.length === 0 ? (
-            <p className="px-5 py-8 text-center text-sm text-muted-foreground">
-              Is employee ne abhi koi assigned client handle nahi kiya.
-            </p>
-          ) : (
-            agent.clients.map((client) => <ClientRow key={client.customerId} client={client} />)
-          )}
-        </div>
-      )}
-    </Card>
-  );
-}
+import { cn } from '@/lib/utils/cn';
+import { DateRangeCalendar } from '../components/DateRangeCalendar';
+import { useReportFilters } from '../hooks';
+import {
+  buildReportsSearchParams,
+  TICKET_STATUS_OPTIONS,
+  type ScopeMode,
+} from '../reports-shared';
+import { appCardClass, appHeaderClass, appPageBg } from '../utils/styles';
 
 export function ReportsPage() {
+  const navigate = useNavigate();
   const [dateFrom, setDateFrom] = useState('');
   const [dateTo, setDateTo] = useState('');
-  const { data, isLoading, isError, refetch } = useAgentActivityReport({
-    dateFrom: dateFrom || undefined,
-    dateTo: dateTo || undefined,
-  });
+  const [selectedEmployeeId, setSelectedEmployeeId] = useState('all');
+  const [selectedCustomerId, setSelectedCustomerId] = useState('all');
+  const [status, setStatus] = useState('all');
 
-  if (isLoading) {
+  const { data: filtersData, isLoading, isError, refetch } = useReportFilters();
+
+  const employees = filtersData?.employees ?? [];
+  const customers = filtersData?.customers ?? [];
+
+  const handleShow = () => {
+    const employeeMode: ScopeMode = selectedEmployeeId === 'all' ? 'all' : 'pick';
+    const customerMode: ScopeMode = selectedCustomerId === 'all' ? 'all' : 'pick';
+    const qs = buildReportsSearchParams({
+      dateFrom,
+      dateTo,
+      employeeMode,
+      employeeIds: selectedEmployeeId === 'all' ? [] : [selectedEmployeeId],
+      customerMode,
+      customerIds: selectedCustomerId === 'all' ? [] : [selectedCustomerId],
+      status,
+    });
+    navigate(`/reports/results?${qs}`);
+  };
+
+  if (isError) {
     return (
-      <div className="flex h-full items-center justify-center">
-        <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
+      <div className={cn('flex h-full min-h-0 flex-col p-6', appPageBg)}>
+        <ErrorState
+          title="Could not load report filters"
+          description="Employees and customers could not be loaded. Check your connection and try again."
+          onRetry={() => refetch()}
+        />
       </div>
     );
   }
 
-  if (isError || !data) return <ErrorState onRetry={() => refetch()} />;
-
   return (
-    <div className="h-full overflow-auto p-6">
-      <div className="mx-auto max-w-6xl space-y-6">
-        <div>
-          <h1 className="text-2xl font-bold">Reports</h1>
-          <p className="text-sm text-muted-foreground">
-            Har employee ne kitne clients handle kiye, kitna time laga, aur kya discussion hui — sab yahan.
-          </p>
-        </div>
-
-        <div className="flex flex-wrap gap-3">
-          <Input
-            type="date"
-            value={dateFrom}
-            onChange={(e) => setDateFrom(e.target.value)}
-            className="max-w-[180px]"
-            title="From date"
-          />
-          <Input
-            type="date"
-            value={dateTo}
-            onChange={(e) => setDateTo(e.target.value)}
-            className="max-w-[180px]"
-            title="To date"
-          />
-        </div>
-
-        <div className="grid gap-4 sm:grid-cols-3">
-          <Card className="p-4">
-            <p className="text-xs uppercase text-muted-foreground">Active agents</p>
-            <p className="mt-1 text-3xl font-bold">{data.summary.totalAgents}</p>
-          </Card>
-          <Card className="p-4">
-            <p className="text-xs uppercase text-muted-foreground">Clients handled</p>
-            <p className="mt-1 text-3xl font-bold">{data.summary.totalClients}</p>
-          </Card>
-          <Card className="p-4">
-            <p className="text-xs uppercase text-muted-foreground">Total tickets</p>
-            <p className="mt-1 text-3xl font-bold">{data.summary.totalTickets}</p>
-          </Card>
-        </div>
-
-        {data.agents.length === 0 ? (
-          <Card className="flex flex-col items-center gap-3 p-12 text-center">
-            <Users className="h-10 w-10 text-muted-foreground" />
-            <p className="font-medium">Abhi koi activity data nahi</p>
-            <p className="max-w-md text-sm text-muted-foreground">
-              Pehle employees add karein, customers add karein, tickets assign karein aur WhatsApp
-              conversations karein — phir yahan report dikhegi.
-            </p>
-          </Card>
-        ) : (
-          <div className="space-y-4">
-            {data.agents.map((agent) => (
-              <AgentSection key={agent.agentId} agent={agent} />
-            ))}
+    <div className={cn('flex h-full min-h-0 flex-col', appPageBg)}>
+      <div className={appHeaderClass}>
+        <div className="mx-auto max-w-6xl flex items-center gap-3">
+          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-amber-100 border border-amber-400/60 dark:bg-amber-500/15 dark:border-amber-500/35">
+            <TrendingUp className="h-5 w-5 text-amber-800 dark:text-amber-400" />
           </div>
-        )}
+          <div>
+            <h1 className="text-xl font-bold text-slate-900 dark:text-foreground">Reports</h1>
+            <p className="text-xs font-semibold text-slate-600 dark:text-foreground/60">
+              Set filters and open report results to view or print
+            </p>
+          </div>
+        </div>
+      </div>
 
-        <p className="text-xs text-muted-foreground">
-          Report generated: {formatDateTime(data.generatedAt)}
-        </p>
+      <div className="flex-1 p-4 md:p-6">
+        <div className={cn(appCardClass, 'mx-auto max-w-6xl p-4 md:p-5')}>
+          <div className="flex flex-wrap items-start gap-4">
+            <DateRangeCalendar
+              from={dateFrom}
+              to={dateTo}
+              onChange={(f, t) => { setDateFrom(f); setDateTo(t); }}
+              className="w-full min-w-[260px] max-w-[300px] shrink-0"
+            />
+
+            <div className="grid flex-1 min-w-[240px] gap-3 sm:grid-cols-3">
+              <div className="space-y-1">
+                <label className="text-[11px] font-bold uppercase text-slate-600">Employee</label>
+                <Select
+                  variant="settings"
+                  value={selectedEmployeeId}
+                  onValueChange={setSelectedEmployeeId}
+                  loading={isLoading}
+                  searchable
+                  searchPlaceholder="Search employees…"
+                  options={[
+                    { value: 'all', label: 'All employees' },
+                    ...employees.map((emp) => ({ value: emp.id, label: emp.name })),
+                  ]}
+                />
+              </div>
+              <div className="space-y-1">
+                <label className="text-[11px] font-bold uppercase text-slate-600">Customer</label>
+                <Select
+                  variant="settings"
+                  value={selectedCustomerId}
+                  onValueChange={setSelectedCustomerId}
+                  loading={isLoading}
+                  searchable
+                  searchPlaceholder="Search customers…"
+                  options={[
+                    { value: 'all', label: 'All customers' },
+                    ...customers.map((cust) => ({ value: cust.id, label: cust.name })),
+                  ]}
+                />
+              </div>
+              <div className="space-y-1">
+                <label className="text-[11px] font-bold uppercase text-slate-600">Status</label>
+                <Select
+                  variant="settings"
+                  value={status}
+                  onValueChange={setStatus}
+                  options={TICKET_STATUS_OPTIONS.map((s) => ({
+                    value: s.value,
+                    label: s.label,
+                  }))}
+                />
+              </div>
+            </div>
+
+            <Button
+              className="bg-amber-600 hover:bg-amber-700 text-white font-bold shrink-0 self-end"
+              onClick={handleShow}
+              disabled={isLoading}
+            >
+              Show reports
+            </Button>
+          </div>
+
+          {isLoading && (
+            <div className="mt-4 flex items-center gap-2 text-sm text-slate-600">
+              <Loader2 className="h-4 w-4 animate-spin" />
+              Loading employees & customers…
+            </div>
+          )}
+
+          {!isLoading && employees.length === 0 && (
+            <p className="mt-4 text-sm font-medium text-slate-600 dark:text-muted-foreground">
+              No active employees found. Add employees first to filter by agent.
+            </p>
+          )}
+        </div>
       </div>
     </div>
   );

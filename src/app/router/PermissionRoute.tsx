@@ -1,5 +1,7 @@
 import { Navigate, Outlet } from 'react-router-dom';
 import { usePermissions } from '@/features/auth/hooks';
+import { useFeatureFlags } from '@/lib/features/FeatureFlagsProvider';
+import { getDefaultEmployeePath } from './route-access';
 
 interface PermissionRouteProps {
   permission?: string;
@@ -8,6 +10,7 @@ interface PermissionRouteProps {
 
 export function PermissionRoute({ permission, role }: PermissionRouteProps) {
   const { hasPermission, hasRole, user } = usePermissions();
+  const features = useFeatureFlags();
 
   if (!user) {
     return null;
@@ -18,7 +21,7 @@ export function PermissionRoute({ permission, role }: PermissionRouteProps) {
     (role ? hasRole(role) : true);
 
   if (!allowed) {
-    return <Navigate to="/inbox" replace />;
+    return <Navigate to={getDefaultEmployeePath(user, features)} replace />;
   }
 
   return <Outlet />;

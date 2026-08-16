@@ -1,4 +1,5 @@
-import { customerApiRequest } from '@/lib/api/customer-client';
+import { customerApiRequest, customerApiFormRequest } from '@/lib/api/customer-client';
+import type { CommentMediaAttachment } from '@/lib/api/comment-media';
 import type { StoredCustomerProfile } from '@/lib/auth/customer-storage';
 
 export interface CustomerPortalTicket {
@@ -12,18 +13,22 @@ export interface CustomerPortalTicket {
   createdAt: string;
   updatedAt: string;
   createdBy: { id: string; name: string; email?: string } | null;
+  assignee: { id: string; name: string; email?: string } | null;
 }
 
 export interface CustomerPortalComment {
   id: string;
   type: 'CUSTOMER' | 'AGENT';
   content: string;
+  attachments?: CommentMediaAttachment[];
   author: { id: string; name: string; email?: string };
   createdAt: string;
+  readAt?: string | null;
+  listenedAt?: string | null;
 }
 
 export const customerPortalApi = {
-  login(payload: { identifier: string; password: string; organizationSlug: string }) {
+  login(payload: { identifier: string; password: string; organizationSlug?: string }) {
     return customerApiRequest<{
       accessToken: string;
       customer: StoredCustomerProfile;
@@ -40,16 +45,36 @@ export const customerPortalApi = {
     );
   },
 
+  createTicket(payload: { title: string; description: string }) {
+    return customerApiRequest<CustomerPortalTicket>('/customer-portal/tickets', {
+      method: 'POST',
+      body: payload,
+    });
+  },
+
   getTicket(ticketId: string) {
-    return customerApiRequest<{ ticket: CustomerPortalTicket; comments: CustomerPortalComment[] }>(
-      `/customer-portal/tickets/${ticketId}`,
+    return customerApiRequest<{
+      ticket: CustomerPortalTicket;
+      comments: CustomerPortalComment[];
+    }>(`/customer-portal/tickets/${ticketId}`);
+  },
+
+  addComment(ticketId: string, payload: { content: string; files?: File[] }) {
+    const formData = new FormData();
+    formData.append('content', payload.content);
+    for (const file of payload.files ?? []) {
+      formData.append('files', file);
+    }
+    return customerApiFormRequest<CustomerPortalComment>(
+      `/customer-portal/tickets/${ticketId}/comments`,
+      formData,
     );
   },
 
-  addComment(ticketId: string, content: string) {
-    return customerApiRequest<CustomerPortalComment>(`/customer-portal/tickets/${ticketId}/comments`, {
-      method: 'POST',
-      body: { content },
-    });
+  markVoiceListened(ticketId: string, eventId: string) {
+    return customerApiRequest<{ listenedAt: string }>(
+      `/customer-portal/tickets/${ticketId}/comments/${eventId}/listen`,
+      { method: 'POST' },
+    );
   },
 };

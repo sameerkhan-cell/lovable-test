@@ -1,6 +1,8 @@
-import { apiListRequest, apiRequest } from '@/lib/api/client';
+import { apiFormRequest, apiListRequest, apiRequest } from '@/lib/api/client';
 import { toQuery } from '@/lib/api/query';
 import type { CreateUserInput, RoleRecord, UserRecord } from './types';
+
+export const EMPLOYEES_PAGE_SIZE = 24;
 
 export const usersApi = {
   list(params?: { search?: string; page?: number; limit?: number }) {
@@ -21,6 +23,12 @@ export const usersApi = {
 
   deactivate(id: string) {
     return apiRequest<{ deactivated: boolean }>(`/users/${id}`, { method: 'DELETE' });
+  },
+
+  uploadAvatar(id: string, file: File) {
+    const formData = new FormData();
+    formData.append('avatar', file);
+    return apiFormRequest<UserRecord>(`/users/${id}/avatar`, formData);
   },
 
   listRoles() {

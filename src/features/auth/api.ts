@@ -1,6 +1,6 @@
-import { apiRequest } from '@/lib/api/client';
+import { apiFormRequest, apiRequest } from '@/lib/api/client';
 import { tokenStorage } from '@/lib/auth/storage';
-import type { AuthResponse, AuthUser, LoginInput, UnifiedLoginResponse } from './types';
+import type { AuthResponse, AuthUser, LoginInput, UnifiedLoginResponse, UpdateProfileInput } from './types';
 
 export interface RegisterInput {
   organizationName: string;
@@ -29,6 +29,16 @@ export const authApi = {
 
   me() {
     return apiRequest<AuthUser>('/auth/me');
+  },
+
+  updateMe(input: UpdateProfileInput) {
+    return apiRequest<AuthUser>('/auth/me', { method: 'PATCH', body: input });
+  },
+
+  uploadMyAvatar(file: File) {
+    const formData = new FormData();
+    formData.append('avatar', file);
+    return apiFormRequest<AuthUser>('/auth/me/avatar', formData);
   },
 
   logout() {

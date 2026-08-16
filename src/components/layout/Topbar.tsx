@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom';
 import { LogOut, Loader2, Search, Wifi, WifiOff } from 'lucide-react';
 import { useAuthUser, useLogout } from '@/features/auth/hooks';
 import { useSocket } from '@/lib/socket/SocketProvider';
@@ -5,9 +6,9 @@ import { Button } from '@/components/ui/button';
 import { UserAvatar } from '@/components/ui/avatar';
 import { NotificationBell } from './NotificationBell';
 import { ThemeToggle } from './ThemeToggle';
-import { getDisplayName } from '@/lib/utils/cn';
+import { cn, getDisplayName } from '@/lib/utils/cn';
 
-export function Topbar({ onOpenSearch }: { onOpenSearch?: () => void }) {
+export function Topbar({ onOpenSearch, className }: { onOpenSearch?: () => void; className?: string }) {
   const { data: user } = useAuthUser();
   const logout = useLogout();
   const { status } = useSocket();
@@ -23,7 +24,7 @@ export function Topbar({ onOpenSearch }: { onOpenSearch?: () => void }) {
         : 'bg-amber-500/10 text-amber-600 dark:text-amber-400';
 
   return (
-    <header className="flex h-14 items-center justify-between border-b border-border bg-card px-4">
+    <header className={cn('flex h-14 items-center justify-between border-b border-border bg-card px-4', className)}>
       <div className="flex items-center gap-2">
         <Button
           variant="outline"
@@ -53,11 +54,15 @@ export function Topbar({ onOpenSearch }: { onOpenSearch?: () => void }) {
         <ThemeToggle />
         <NotificationBell />
         {user && (
-          <div className="flex items-center gap-2">
+          <Link
+            to="/profile"
+            className="flex items-center gap-2 rounded-md px-1 py-0.5 transition-colors hover:bg-muted/60"
+          >
             <UserAvatar
               firstName={user.firstName}
               lastName={user.lastName}
               email={user.email}
+              avatarUrl={user.avatarUrl}
             />
             <div className="hidden sm:block">
               <div className="text-sm font-medium">
@@ -65,7 +70,7 @@ export function Topbar({ onOpenSearch }: { onOpenSearch?: () => void }) {
               </div>
               <div className="text-xs text-muted-foreground">{user.email}</div>
             </div>
-          </div>
+          </Link>
         )}
         <Button variant="ghost" size="icon" onClick={() => logout.mutate()} title="Logout">
           <LogOut className="h-4 w-4" />

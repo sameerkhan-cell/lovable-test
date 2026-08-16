@@ -32,6 +32,11 @@ export default defineConfig(({ mode }) => {
           ws: true,
           secure: false,
         },
+        '/uploads': {
+          target: backendTarget,
+          changeOrigin: true,
+          secure: false,
+        },
       },
     },
   };

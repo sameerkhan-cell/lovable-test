@@ -78,15 +78,17 @@ export function ConversationPanel({
 
   if (!showClientChat) {
     return (
-      <div className="flex h-full min-w-0 flex-1 flex-col bg-background">
+      <div className="flex h-full min-w-0 flex-1 flex-col bg-background overflow-hidden">
         <TicketHeader ticketId={ticketId} onDeleted={onTicketDeleted} />
-        <TicketNotesPanel ticketId={ticketId} />
+        <div className="flex-1 min-h-0 overflow-hidden">
+          <TicketNotesPanel ticketId={ticketId} />
+        </div>
       </div>
     );
   }
 
   return (
-    <div className="flex h-full min-w-0 flex-1 flex-col bg-background">
+    <div className="flex h-full min-w-0 flex-1 flex-col bg-background overflow-hidden">
       <TicketHeader
         ticketId={ticketId}
         conversationChannel={conversation?.channel}
@@ -94,7 +96,7 @@ export function ConversationPanel({
       />
 
       {!whatsappConnected && (
-        <div className="border-b border-amber-200 bg-amber-50 px-4 py-2 text-xs text-amber-900">
+        <div className="border-b border-amber-200 bg-amber-50 px-4 py-2 text-xs text-amber-900 shrink-0">
           <strong>Customer WhatsApp messages</strong> need your account connected.{' '}
           <Link to="/settings/whatsapp" className="font-medium underline">
             Connect in Settings
@@ -123,7 +125,7 @@ export function ConversationPanel({
 
           <Separator className="my-4" />
           <h3 className="mb-2 text-sm font-semibold">Internal notes & comments</h3>
-          <div className="min-h-[280px] rounded-lg border border-border">
+          <div className="min-h-[280px] h-[420px] rounded-lg border border-border overflow-hidden">
             <TicketNotesPanel ticketId={ticketId} />
           </div>
 
@@ -139,7 +141,6 @@ export function ConversationPanel({
         <div className="border-t border-border bg-card p-4">
           <MessageComposer
             canSendCustomer={whatsappConnected}
-            isSending={sendMessage.isPending}
             onSend={(text, visibility) => {
               sendMessage.mutate({ text, visibility });
             }}

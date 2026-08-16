@@ -47,7 +47,7 @@ async function refreshAccessToken(): Promise<string | null> {
   return json.data.accessToken;
 }
 
-async function getValidAccessToken(): Promise<string | null> {
+export async function getValidAccessToken(): Promise<string | null> {
   const token = tokenStorage.getAccessToken();
   if (token) return token;
 
@@ -163,4 +163,53 @@ export async function apiListRequest<T>(
   }
 
   return { data: json.data, meta: json.meta };
+}
+
+export async function apiFormRequest<T>(
+  path: string,
+  formData: FormData,
+  options: { method?: string; auth?: boolean } = {},
+): Promise<T> {
+  const { method = 'POST', auth = true } = options;
+  const requestHeaders = new Headers();
+
+  if (auth) {
+    const token = await getValidAccessToken();
+    if (!token) {
+      throw new ApiError('Unauthorized', 401, 'UNAUTHORIZED');
+    }
+    requestHeaders.set('Authorization', `Bearer ${token}`);
+  }
+
+  let response = await fetch(`${env.apiBaseUrl}${path}`, {
+    method,
+    headers: requestHeaders,
+    body: formData,
+  });
+
+  if (response.status === 401 && auth) {
+    const newToken = await refreshAccessToken();
+    if (newToken) {
+      requestHeaders.set('Authorization', `Bearer ${newToken}`);
+      response = await fetch(`${env.apiBaseUrl}${path}`, {
+        method,
+        headers: requestHeaders,
+        body: formData,
+      });
+    }
+  }
+
+  const json = (await response.json()) as ApiSuccessResponse<T> | ApiErrorResponse;
+
+  if (!response.ok || !json.success) {
+    const errorBody = json as ApiErrorResponse;
+    throw new ApiError(
+      errorBody.error?.message ?? 'Request failed',
+      response.status,
+      errorBody.error?.code,
+      errorBody.error?.requestId,
+    );
+  }
+
+  return json.data;
 }

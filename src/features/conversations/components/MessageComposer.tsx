@@ -4,19 +4,17 @@ import { InternalNotePreview } from './MessageBubble';
 
 export function MessageComposer({
   canSendCustomer = true,
-  isSending,
   onSend,
 }: {
   /** False when WhatsApp is not connected — customer messages blocked, internal still OK */
   canSendCustomer?: boolean;
-  isSending: boolean;
   onSend: (text: string, visibility: 'CUSTOMER' | 'INTERNAL') => void;
 }) {
   const [text, setText] = useState('');
   const [internalMode, setInternalMode] = useState(false);
 
   const canSendToCustomer = !internalMode && canSendCustomer;
-  const canSubmit = Boolean(text.trim()) && !isSending && (internalMode || canSendCustomer);
+  const canSubmit = Boolean(text.trim()) && (internalMode || canSendCustomer);
 
   const placeholder = internalMode
     ? 'Team message — customer will not see this...'
@@ -61,13 +59,7 @@ export function MessageComposer({
             setText('');
           }}
         >
-          {isSending
-            ? 'Sending...'
-            : internalMode
-              ? 'Send internal'
-              : canSendToCustomer
-                ? 'Send to customer'
-                : 'Connect WhatsApp first'}
+          {internalMode ? 'Send internal' : canSendToCustomer ? 'Send to customer' : 'Connect WhatsApp first'}
         </Button>
       </div>
     </div>

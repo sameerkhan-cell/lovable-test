@@ -127,7 +127,6 @@ export function MessagesPage() {
             <div className="border-t border-border bg-card p-4">
               <MessageComposer
                 canSendCustomer={whatsappConnectedForCustomer}
-                isSending={sendMessage.isPending}
                 onSend={(text, visibility) => sendMessage.mutate({ text, visibility })}
               />
             </div>

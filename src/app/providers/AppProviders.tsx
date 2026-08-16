@@ -1,8 +1,10 @@
 import type { ReactNode } from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { ToastProvider } from '@/components/feedback/ToastProvider';
+import { ConfirmDialogProvider } from '@/components/feedback/ConfirmDialogProvider';
 import { SocketProvider } from '@/lib/socket/SocketProvider';
 import { FeatureFlagsProvider } from '@/lib/features/FeatureFlagsProvider';
+import { WorkspaceProvider } from '@/lib/workspaces/WorkspaceProvider';
 import { LayoutPreferencesProvider } from '@/lib/layout/LayoutPreferencesProvider';
 import { ThemeProvider } from '@/lib/theme/ThemeProvider';
 
@@ -20,11 +22,15 @@ export function AppProviders({ children }: { children: ReactNode }) {
     <QueryClientProvider client={queryClient}>
       <ThemeProvider>
         <ToastProvider>
+          <ConfirmDialogProvider>
           <SocketProvider>
             <FeatureFlagsProvider>
-              <LayoutPreferencesProvider>{children}</LayoutPreferencesProvider>
+              <WorkspaceProvider>
+                <LayoutPreferencesProvider>{children}</LayoutPreferencesProvider>
+              </WorkspaceProvider>
             </FeatureFlagsProvider>
           </SocketProvider>
+          </ConfirmDialogProvider>
         </ToastProvider>
       </ThemeProvider>
     </QueryClientProvider>

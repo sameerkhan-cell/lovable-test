@@ -10,9 +10,9 @@ export function AppShell() {
 
   return (
     <div className="flex h-full min-h-screen">
-      <Sidebar />
+      <Sidebar className="print:hidden" />
       <div className="flex min-w-0 flex-1 flex-col">
-        <Topbar onOpenSearch={openSearch} />
+        <Topbar onOpenSearch={openSearch} className="print:hidden" />
         <main className="min-h-0 flex-1 overflow-hidden">
           <Outlet />
         </main>

@@ -1,6 +1,7 @@
 import { Lock } from 'lucide-react';
 import { formatTime } from '@/lib/utils/format';
 import { attachmentIcon } from '@/lib/utils/format';
+import { isOptimisticId } from '@/lib/optimistic/ids';
 import type { Message } from '../types';
 
 function deliveryLabel(message: Message): string | null {
@@ -17,6 +18,7 @@ export function MessageBubble({ message }: { message: Message }) {
   const isInternal = message.visibility === 'INTERNAL';
   const isMedia = message.contentType !== 'text';
   const delivery = deliveryLabel(message);
+  const isPending = isOptimisticId(message.id);
 
   if (isInternal) {
     return (
@@ -36,11 +38,11 @@ export function MessageBubble({ message }: { message: Message }) {
   return (
     <div className={`flex ${isInbound ? 'justify-start' : 'justify-end'}`}>
       <div
-        className={`max-w-[85%] rounded-2xl px-3 py-2 text-sm shadow-sm ${
+        className={`max-w-[85%] rounded-2xl px-3 py-2 text-sm shadow-sm transition-opacity ${
           isInbound
             ? 'rounded-tl-sm border border-border bg-card'
             : 'rounded-tr-sm bg-primary text-primary-foreground'
-        }`}
+        } ${isPending ? 'opacity-80' : ''}`}
       >
         <div className={`mb-1 text-[11px] font-medium ${isInbound ? 'text-muted-foreground' : 'text-primary-foreground/80'}`}>
           {isInbound ? 'Customer' : 'Agent'}

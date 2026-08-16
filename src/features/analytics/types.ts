@@ -50,3 +50,63 @@ export interface AgentClientActivityReport {
   };
   agents: AgentActivityRow[];
 }
+
+export interface DashboardTicketStats {
+  created: number;
+  resolved: number;
+  closed: number;
+  reopened: number;
+  slaBreaches: number;
+}
+
+export interface DashboardTickets {
+  tickets: DashboardTicketStats;
+  averages: {
+    resolutionTimeMs: number | null;
+    firstResponseTimeMs: number | null;
+  };
+}
+
+export interface DashboardAgent {
+  agentId: string;
+  email: string;
+  name: string;
+  ticketsHandled: number;
+  ticketsOpen: number;
+  ticketsResolved: number;
+  avgResolutionTimeMs: number | null;
+  avgFirstResponseTimeMs: number | null;
+}
+
+export interface DashboardTeam {
+  teamId: string;
+  name: string;
+  agentCount: number;
+  queueSize: number;
+  waitingTickets: number;
+  avgWaitTimeMs: number | null;
+}
+
+export interface DashboardData {
+  tickets: DashboardTickets;
+  agents: DashboardAgent[];
+  teams: DashboardTeam[];
+}
+
+export interface ReportFilterEmployee {
+  id: string;
+  name: string;
+  email: string;
+}
+
+export interface ReportFilterCustomer {
+  id: string;
+  name: string;
+  email: string | null;
+  phone: string | null;
+}
+
+export interface ReportFilters {
+  employees: ReportFilterEmployee[];
+  customers: ReportFilterCustomer[];
+}

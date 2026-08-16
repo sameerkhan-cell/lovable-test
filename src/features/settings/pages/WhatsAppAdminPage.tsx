@@ -1,10 +1,16 @@
 import { useQuery } from '@tanstack/react-query';
-import { Loader2 } from 'lucide-react';
-import { Card } from '@/components/ui/card';
+import { Loader2, MessageCircle } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { ErrorState } from '@/components/feedback/states';
 import { whatsappApi } from '@/features/whatsapp/api';
 import { getDisplayName } from '@/lib/utils/cn';
+import {
+  SettingsCard,
+  SettingsHeader,
+  SettingsPage,
+  SettingsStatCard,
+  SettingsTableWrap,
+} from '@/features/settings/components/settings-ui';
 
 interface InstanceRow {
   instanceName?: string;
@@ -27,8 +33,8 @@ export function WhatsAppAdminPage() {
 
   if (isLoading) {
     return (
-      <div className="flex justify-center p-12">
-        <Loader2 className="h-8 w-8 animate-spin" />
+      <div className="flex h-full items-center justify-center bg-slate-50 dark:bg-background">
+        <Loader2 className="h-8 w-8 animate-spin text-slate-500" />
       </div>
     );
   }
@@ -38,69 +44,73 @@ export function WhatsAppAdminPage() {
   const connected = rows.filter((r) => String(r.status).toLowerCase() === 'connected');
 
   return (
-    <div className="p-6">
-      <h1 className="mb-2 text-2xl font-bold">WhatsApp Instances (Admin)</h1>
-      <p className="mb-4 text-sm text-muted-foreground">
-        Connected employees: <strong>{connected.length}</strong> / {rows.length} instances
-      </p>
+    <SettingsPage wide>
+      <SettingsHeader
+        icon={MessageCircle}
+        title="WhatsApp Instances (Admin)"
+        description={`Connected employees: ${connected.length} / ${rows.length} instances`}
+      />
 
-      <div className="mb-6 grid gap-3 sm:grid-cols-3">
-        <Card className="p-4">
-          <p className="text-xs text-muted-foreground">Total instances</p>
-          <p className="text-2xl font-bold">{rows.length}</p>
-        </Card>
-        <Card className="p-4">
-          <p className="text-xs text-muted-foreground">Connected</p>
-          <p className="text-2xl font-bold text-emerald-600">{connected.length}</p>
-        </Card>
-        <Card className="p-4">
-          <p className="text-xs text-muted-foreground">Disconnected</p>
-          <p className="text-2xl font-bold">{rows.length - connected.length}</p>
-        </Card>
+      <div className="grid gap-3 sm:grid-cols-3">
+        <SettingsStatCard label="Total instances" value={rows.length} />
+        <SettingsStatCard
+          label="Connected"
+          value={connected.length}
+          accent="border-emerald-200 bg-emerald-50 dark:border-emerald-500/30 dark:bg-emerald-500/10"
+        />
+        <SettingsStatCard label="Disconnected" value={rows.length - connected.length} />
       </div>
 
-      <Card className="overflow-hidden">
-        <table className="w-full text-sm">
-          <thead className="border-b bg-muted/40 text-left text-xs uppercase">
-            <tr>
-              <th className="px-4 py-3">Employee</th>
-              <th className="px-4 py-3">Instance</th>
-              <th className="px-4 py-3">Status</th>
-              <th className="px-4 py-3">Phone</th>
-            </tr>
-          </thead>
-          <tbody>
-            {rows.length === 0 && (
+      <SettingsCard title="All instances" description="Employee WhatsApp connections across the organization">
+        <SettingsTableWrap>
+          <table className="w-full text-sm">
+            <thead className="border-b border-slate-200 bg-slate-100 text-left text-[11px] font-bold uppercase tracking-wide text-slate-700 dark:border-border dark:bg-muted/40 dark:text-muted-foreground">
               <tr>
-                <td colSpan={4} className="px-4 py-8 text-center text-muted-foreground">
-                  No WhatsApp instances yet
-                </td>
+                <th className="px-4 py-3">Employee</th>
+                <th className="px-4 py-3">Instance</th>
+                <th className="px-4 py-3">Status</th>
+                <th className="px-4 py-3">Phone</th>
               </tr>
-            )}
-            {rows.map((row, i) => {
-              const isConnected = String(row.status).toLowerCase() === 'connected';
-              const name = row.user
-                ? getDisplayName(row.user.firstName, row.user.lastName, row.user.email)
-                : '—';
-              return (
-                <tr key={i} className="border-b">
-                  <td className="px-4 py-3">
-                    <div className="font-medium">{name}</div>
-                    <div className="text-xs text-muted-foreground">{row.user?.email ?? 'Unassigned'}</div>
+            </thead>
+            <tbody>
+              {rows.length === 0 && (
+                <tr>
+                  <td colSpan={4} className="px-4 py-10 text-center font-medium text-slate-600 dark:text-muted-foreground">
+                    No WhatsApp instances yet
                   </td>
-                  <td className="px-4 py-3">{row.instanceName ?? '—'}</td>
-                  <td className="px-4 py-3">
-                    <Badge variant={isConnected ? 'success' : 'secondary'}>
-                      {row.status ?? '—'}
-                    </Badge>
-                  </td>
-                  <td className="px-4 py-3">{row.phoneNumber ?? '—'}</td>
                 </tr>
-              );
-            })}
-          </tbody>
-        </table>
-      </Card>
-    </div>
+              )}
+              {rows.map((row, i) => {
+                const isConnected = String(row.status).toLowerCase() === 'connected';
+                const name = row.user
+                  ? getDisplayName(row.user.firstName, row.user.lastName, row.user.email)
+                  : '—';
+                return (
+                  <tr key={i} className="border-b border-slate-100 last:border-0 dark:border-border/60">
+                    <td className="px-4 py-3">
+                      <div className="font-bold text-slate-900 dark:text-foreground">{name}</div>
+                      <div className="text-xs font-medium text-slate-600 dark:text-muted-foreground">
+                        {row.user?.email ?? 'Unassigned'}
+                      </div>
+                    </td>
+                    <td className="px-4 py-3 font-medium text-slate-800 dark:text-foreground">
+                      {row.instanceName ?? '—'}
+                    </td>
+                    <td className="px-4 py-3">
+                      <Badge variant={isConnected ? 'success' : 'secondary'}>
+                        {row.status ?? '—'}
+                      </Badge>
+                    </td>
+                    <td className="px-4 py-3 font-medium text-slate-800 dark:text-foreground">
+                      {row.phoneNumber ?? '—'}
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </SettingsTableWrap>
+      </SettingsCard>
+    </SettingsPage>
   );
 }

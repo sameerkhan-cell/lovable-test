@@ -138,3 +138,35 @@ body {
 ::-webkit-scrollbar-thumb:hover {
   background: var(--text-muted);
 }
+
+@media print {
+  body {
+    background: white !important;
+    color: black !important;
+  }
+
+  main {
+    overflow: visible !important;
+  }
+
+  #customer-report,
+  #agent-activity-report,
+  #agent-activity-report-print,
+  #customer-report-print {
+    padding: 0 !important;
+  }
+
+  #agent-activity-report {
+    display: none !important;
+  }
+
+  #agent-activity-report-print,
+  #customer-report-print {
+    display: block !important;
+  }
+
+  .report-document {
+    box-shadow: none !important;
+    border: 1px solid #94a3b8 !important;
+  }
+}
