@@ -8,7 +8,7 @@ export default defineConfig(({ mode }) => {
   const backendTarget =
     env.VITE_BACKEND_TARGET ||
     (mode === 'production'
-      ? 'https://ticket-backend-3y3j4p-1610bb-94-130-35-208.traefik.me'
+      ? 'https://ticket-sytem-backend.vercel.app'
       : 'http://127.0.0.1:3000');
 
   return {

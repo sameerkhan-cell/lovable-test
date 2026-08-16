@@ -1,7 +1,7 @@
 import { env } from '@/app/config/env';
 
 const PRODUCTION_BACKEND =
-  'https://ticket-backend-3y3j4p-1610bb-94-130-35-208.traefik.me';
+  'https://ticket-sytem-backend.vercel.app';
 
 export function resolveMediaUrl(path: string | null | undefined): string | null {
   if (!path) return null;

@@ -1,5 +1,4 @@
-const PRODUCTION_BACKEND =
-  'https://ticket-backend-3y3j4p-1610bb-94-130-35-208.traefik.me';
+const PRODUCTION_BACKEND = 'https://ticket-sytem-backend.vercel.app';
 
 function resolveApiBaseUrl(): string {
   const fromEnv = import.meta.env.VITE_API_BASE_URL;
